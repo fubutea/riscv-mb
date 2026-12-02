@@ -1,0 +1,9 @@
+.cache/
+build/
+compile_commands.json
+
+firmware/firmware
+firmware/.Xil
+firmware/*.log
+firmware/vitis_ws
+firmware/*.xsa

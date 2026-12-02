@@ -1,0 +1,138 @@
+{
+    "version": 9,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 30
+    },
+    "configurePresets": [
+        {
+            "name": "riscv-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "toolchainFile": "${sourceDir}/cmake/toolchain_riscv.cmake",
+            "cacheVariables": {
+                "ARCHITECTURE": "RISC-V",
+                "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "CMAKE_VERBOSE_MAKEFILE": "OFF"
+            }
+        },
+        {
+            "name": "x64-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "toolchainFile": "${sourceDir}/cmake/toolchain_x64.cmake",
+            "cacheVariables": {
+                "ARCHITECTURE": "x64",
+                "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "CMAKE_VERBOSE_MAKEFILE": "OFF"
+            }
+        },
+        {
+            "name": "riscv-debug",
+            "displayName": "riscv-debug",
+            "description": "riscv-debug executable",
+            "inherits": "riscv-base",
+            "binaryDir": "${sourceDir}/build/riscv-debug/",
+            "cacheVariables": {
+                "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/riscv-debug/compile_commands.json",
+                "CMAKE_BUILD_TYPE": "debug"
+            }
+        },
+        {
+            "name": "riscv-release",
+            "displayName": "riscv-release",
+            "description": "riscv-release executable",
+            "inherits": "riscv-base",
+            "binaryDir": "${sourceDir}/build/riscv-release/",
+            "cacheVariables": {
+                "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/riscv-release/compile_commands.json",
+                "CMAKE_BUILD_TYPE": "MinSizeRel"
+            }
+        },
+        {
+            "name": "x64-test",
+            "displayName": "x64-test",
+            "description": "x64-test executable",
+            "inherits": "x64-base",
+            "binaryDir": "${sourceDir}/build/x64-test/",
+            "cacheVariables": {
+                "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/x64-test/compile_commands.json",
+                "CMAKE_BUILD_TYPE": "debug",
+                "MTL_WITH_TESTS": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "riscv-debug",
+            "displayName": "riscv-debug build",
+            "configurePreset": "riscv-debug"
+        },
+        {
+            "name": "riscv-release",
+            "displayName": "riscv-release build",
+            "configurePreset": "riscv-release"
+        },
+        {
+            "name": "x64-test",
+            "displayName": "x64-test build",
+            "configurePreset": "x64-test"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "x64-test",
+            "configurePreset": "x64-test",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "riscv-debug",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "riscv-debug"
+                },
+                {
+                    "type": "build",
+                    "name": "riscv-debug"
+                }
+            ]
+        },
+        {
+            "name": "riscv-release",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "riscv-release"
+                },
+                {
+                    "type": "build",
+                    "name": "riscv-release"
+                }
+            ]
+        },
+        {
+            "name": "x64-test",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "x64-test"
+                },
+                {
+                    "type": "build",
+                    "name": "x64-test"
+                },
+                {
+                    "type": "test",
+                    "name": "x64-test"
+                }
+            ]
+        }
+    ]
+}

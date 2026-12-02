@@ -1,0 +1,12 @@
+[submodule "FreeRTOS-Kernel"]
+	path = FreeRTOS-Kernel
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+[submodule "dependencies/freertos"]
+	path = dependencies/freertos
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+[submodule "dependencies/nanoprintf"]
+	path = dependencies/nanoprintf
+	url = https://github.com/charlesnicholson/nanoprintf
+[submodule "dependencies/doctest"]
+	path = dependencies/doctest
+	url = https://github.com/doctest/doctest.git

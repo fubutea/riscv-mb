@@ -1,0 +1,30 @@
+set(COMMON_C_WARNINGS
+    "-Wall"
+    "-Wextra"
+    "-Wnull-dereference"
+    "-Wuninitialized"
+    "-Wconversion"
+    "-Wduplicated-branches"
+    "-Wduplicated-cond"
+    "-Wshadow"
+    "-Wpointer-arith"
+    "-Wundef"
+    "-Wdate-time"
+)
+
+set(COMMON_CXX_WARNINGS
+    "-Wall"
+    "-Wextra"
+    "-Wunused-const-variable=2"
+    "-Wnull-dereference"
+    "-Wuseless-cast"
+    "-Wconversion"
+    "-Wuninitialized"
+    "-Wduplicated-branches"
+    "-Wduplicated-cond"
+    "-Wzero-as-null-pointer-constant"
+    "-Wshadow"
+    "-Wpointer-arith"
+    "-Wundef"
+    "-Wdate-time"
+)
