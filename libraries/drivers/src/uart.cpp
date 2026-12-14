@@ -47,35 +47,36 @@ auto uart_driver::init(const settings& s) -> void {
                    .STOPBRK  = 0,
                    .RES      = 0};
 
-    map_->control.write(cr);
+    map_->control.write_bits(cr);
 
     const clock_divisor_settings clock_settings =
         find_clock_div_settings(s.uart_ref_clock, static_cast<uint32_t>(s.baudrate));
 
-    map_->baudrate_generator.write(XUARTPS_BAUDGEN {.CD = clock_settings.clock_div, .RES = 0});
-    map_->baudrate_divider.write(XUARTPS_BAUDRATE_DIV {.BDIV = clock_settings.baud_div, .RES = 0});
+    map_->baudrate_generator.write_bits(XUARTPS_BAUDGEN {.CD = clock_settings.clock_div, .RES = 0});
+    map_->baudrate_divider.write_bits(
+        XUARTPS_BAUDRATE_DIV {.BDIV = clock_settings.baud_div, .RES = 0});
 
     // Reset TX and RX paths
     cr        = {};
     cr.RX_RST = 1;
     cr.TX_RST = 1;
-    map_->control.write(cr);
+    map_->control.write_bits(cr);
 
     // Enable controller
     cr       = {};
     cr.TX_EN = 1;
     cr.RX_EN = 1;
-    map_->control.write(cr);
+    map_->control.write_bits(cr);
 
     const XUARTPS_MR mr {
         .CLKSEL = 0, .CHRL = 0b00, .PAR = 0b100, .NBSTOP = 0b00, .CHMODE = 0b00, .RES = 0};
-    map_->mode.write(mr);
+    map_->mode.write_bits(mr);
 
     // Write trigger level
     const XUARTPS_RXWM rxwm {.RTRIG = 0, .RES = 0};
-    map_->receiver_fifo_trigger_level.write(rxwm);
+    map_->receiver_fifo_trigger_level.write_bits(rxwm);
 
-    map_->receiver_timeout.write(XUARTPS_RXTOUT {.RTO = 0, .RES = 0});
+    map_->receiver_timeout.write_bits(XUARTPS_RXTOUT {.RTO = 0, .RES = 0});
 
     const XUARTPS_IDR idr {.RXOVR   = 1,
                            .RXEMPTY = 1,
@@ -91,7 +92,7 @@ auto uart_driver::init(const settings& s) -> void {
                            .TNFUL   = 1,
                            .TOVR    = 1,
                            .RES     = {}};
-    map_->interrupt_disable.write(idr);
+    map_->interrupt_disable.write_bits(idr);
 }
 
 auto uart_driver::write(std::span<std::byte> data) -> std::ptrdiff_t {
@@ -102,7 +103,7 @@ auto uart_driver::write(std::span<std::byte> data) -> std::ptrdiff_t {
                 break;
         }
 
-        map_->transmit_and_receive_fifo.write(
+        map_->transmit_and_receive_fifo.write_bits(
             XUARTPS_FIFO {.FIFO = static_cast<unsigned char>(b), .RES = 0});
     }
     return data.size();

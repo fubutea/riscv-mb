@@ -8,7 +8,6 @@
 #include <core/register.hpp>
 
 namespace drivers {
-
 /* Consult UG585 v1.14 p. 1324 */
 
 class cadence_gem : public core::io_operations {
@@ -296,38 +295,6 @@ public:
 
     static_assert(sizeof(TXPAUSE) == sizeof(uint32_t));
 
-    /*! \brief Hash register bottom [31:0].
-     */
-    struct HASHL {
-        uint32_t address : 32;
-    };
-
-    static_assert(sizeof(HASHL) == sizeof(uint32_t));
-
-    /*! \brief Hash register top [63:32].
-     */
-    struct HASHH {
-        uint32_t address : 32;
-    };
-
-    static_assert(sizeof(HASHH) == sizeof(uint32_t));
-
-    /*! \brief Specific address bottom [31:0]
-     */
-    struct LADDRL {
-        uint32_t address : 32;
-    };
-
-    static_assert(sizeof(LADDRL) == sizeof(uint32_t));
-
-    /*! \brief Specific address top [63:32]
-     */
-    struct LADDRH {
-        uint32_t address : 32;
-    };
-
-    static_assert(sizeof(LADDRH) == sizeof(uint32_t));
-
     /*! \brief Type ID match.
      */
     struct MATCH {
@@ -380,22 +347,6 @@ public:
 
     static_assert(sizeof(TX_PFC_PAUSE) == sizeof(uint32_t));
 
-    /*! \brief Specific address mask 1 bottom.
-     */
-    struct SPEC_ADDR1_MASK_BOT {
-        uint32_t mask_bits;
-    };
-
-    static_assert(sizeof(SPEC_ADDR1_MASK_BOT) == sizeof(uint32_t));
-
-    /*! \brief Specific address mask 1 top.
-     */
-    struct SPEC_ADDR1_MASK_TOP {
-        uint32_t mask_bits;
-    };
-
-    static_assert(sizeof(SPEC_ADDR1_MASK_TOP) == sizeof(uint32_t));
-
     /*! \brief Module ID.
      */
     struct MODULE_ID {
@@ -404,14 +355,6 @@ public:
     };
 
     static_assert(sizeof(MODULE_ID) == sizeof(uint32_t));
-
-    /*! \brief Octets transmitted [31:0] in frame without error.
-     */
-    struct OCTTXL {
-        uint32_t transmitted_octets;
-    };
-
-    static_assert(sizeof(OCTTXL) == sizeof(uint32_t));
 
     /*! \brief Octets transmitted [47:32] in frame without error.
      */
@@ -422,30 +365,6 @@ public:
 
     static_assert(sizeof(OCTTXH) == sizeof(uint32_t));
 
-    /*! \brief Frames transmitted.
-     */
-    struct TXCNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TXCNT) == sizeof(uint32_t));
-
-    /*! \brief Broadcast frames transmitted.
-     */
-    struct TXBCCNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TXBCCNT) == sizeof(uint32_t));
-
-    /*! \brief Multicast frames transmitted.
-     */
-    struct TXMCCNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TXMCCNT) == sizeof(uint32_t));
-
     /*! \brief Pause frames transmitted.
      */
     struct TXPAUSECNT {
@@ -454,62 +373,6 @@ public:
     };
 
     static_assert(sizeof(TXPAUSECNT) == sizeof(uint32_t));
-
-    /*! \brief Frames with 64-byte length transmitted.
-     */
-    struct TX64CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TX64CNT) == sizeof(uint32_t));
-
-    /*! \brief Frames with 65 to 127 byte length transmitted.
-     */
-    struct TX65CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TX65CNT) == sizeof(uint32_t));
-
-    /*! \brief Frames with 128 to 255 byte length transmitted.
-     */
-    struct TX128CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TX128CNT) == sizeof(uint32_t));
-
-    /*! \brief Frames with 256 to 511 byte length transmitted.
-     */
-    struct TX256CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TX256CNT) == sizeof(uint32_t));
-
-    /*! \brief Frames with 512 to 1023 byte length transmitted.
-     */
-    struct TX512CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TX512CNT) == sizeof(uint32_t));
-
-    /*! \brief Frames with 1024 to 1518 byte length transmitted.
-     */
-    struct TX1024CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TX1024CNT) == sizeof(uint32_t));
-
-    /*! \brief Transmit underruns.
-     */
-    struct TXURUNCNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(TXURUNCNT) == sizeof(uint32_t));
 
     /*! \brief Single collision frames.
      */
@@ -566,45 +429,12 @@ public:
 
     static_assert(sizeof(TXCSENSECNT) == sizeof(uint32_t));
 
-    /*! \brief Octests received [31:0].
-     */
-    struct OCTRXL {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(OCTRXL) == sizeof(uint32_t));
-
     /*! \brief Octests received [47:32].
      */
     struct OCTRXH {
-        uint32_t count;
+        uint32_t received_octest : 16;
+        uint32_t reserved        : 16;
     };
-
-    static_assert(sizeof(OCTRXH) == sizeof(uint32_t));
-
-    /*! \brief Frames received.
-     */
-    struct RXCNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RXCNT) == sizeof(uint32_t));
-
-    /*! \brief Broadcast frames received.
-     */
-    struct RXBROADCNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RXBROADCNT) == sizeof(uint32_t));
-
-    /*! \brief Multicast frames received.
-     */
-    struct RXMULTICNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RXMULTICNT) == sizeof(uint32_t));
 
     /*! \brief Pause frames received.
      */
@@ -614,54 +444,6 @@ public:
     };
 
     static_assert(sizeof(RXPAUSECNT) == sizeof(uint32_t));
-
-    /*! \brief Received frames, 64-byte length.
-     */
-    struct RX64CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RX64CNT) == sizeof(uint32_t));
-
-    /*! \brief Received frames, 65 to 127 bytes.
-     */
-    struct RX65CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RX65CNT) == sizeof(uint32_t));
-
-    /*! \brief Received frames, 128 to 255 bytes.
-     */
-    struct RX128CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RX128CNT) == sizeof(uint32_t));
-
-    /*! \brief Received frames, 256 to 511 bytes.
-     */
-    struct RX256CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RX256CNT) == sizeof(uint32_t));
-
-    /*! \brief Received frames, 512 to 1023 bytes.
-     */
-    struct RX512CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RX512CNT) == sizeof(uint32_t));
-
-    /*! \brief Received frames, 1024 to 1518 bytes.
-     */
-    struct RX1024CNT {
-        uint32_t count;
-    };
-
-    static_assert(sizeof(RX1024CNT) == sizeof(uint32_t));
 
     /*! \brief Undersize frames received.
      */
@@ -821,95 +603,95 @@ public:
     static_assert(sizeof(DESIGN_CFG5) == sizeof(uint32_t));
 
     struct register_map {
-        core::device_register<uint32_t, NWCTRL> nwctrl;
-        core::device_register<uint32_t, NWCFG> nwcfg;
-        core::device_register<uint32_t, NWSR> nwsr;
+        core::device_register<NWCTRL> nwctrl;
+        core::device_register<NWCFG> nwcfg;
+        core::device_register<NWSR> nwsr;
         uint32_t reserved;
-        core::device_register<uint32_t, DMACR> dmacr;
-        core::device_register<uint32_t, TXSR> txsr;
-        core::device_register<uint32_t, RXQBASE> rxqbase;
-        core::device_register<uint32_t, TXQBASE> txqbase;
-        core::device_register<uint32_t, RXSR> rxsr;
-        core::device_register<uint32_t, ISR> isr;
-        core::device_register<uint32_t, IER> ier;
-        core::device_register<uint32_t, IDR> idr;
-        core::device_register<uint32_t, IMR> imr;
-        core::device_register<uint32_t, PHYMNTNC> phymntnc;
-        core::device_register<uint32_t, RXPAUSE> rxpause;
-        core::device_register<uint32_t, TXPAUSE> txpause;
+        core::device_register<DMACR> dmacr;
+        core::device_register<TXSR> txsr;
+        core::device_register<RXQBASE> rxqbase;
+        core::device_register<TXQBASE> txqbase;
+        core::device_register<RXSR> rxsr;
+        core::device_register<ISR> isr;
+        core::device_register<IER> ier;
+        core::device_register<IDR> idr;
+        core::device_register<IMR> imr;
+        core::device_register<PHYMNTNC> phymntnc;
+        core::device_register<RXPAUSE> rxpause;
+        core::device_register<TXPAUSE> txpause;
         uint32_t reserved_1[16];
-        core::device_register<uint32_t, HASHL> hashl;
-        core::device_register<uint32_t, HASHH> hashh;
-        core::device_register<uint32_t, LADDRL> laddr1l;
-        core::device_register<uint32_t, LADDRH> laddr1h;
-        core::device_register<uint32_t, LADDRL> laddr2l;
-        core::device_register<uint32_t, LADDRH> laddr2h;
-        core::device_register<uint32_t, LADDRL> laddr3l;
-        core::device_register<uint32_t, LADDRH> laddr3h;
-        core::device_register<uint32_t, LADDRL> laddr4l;
-        core::device_register<uint32_t, LADDRH> laddr4h;
-        core::device_register<uint32_t, MATCH> match1;
-        core::device_register<uint32_t, MATCH> match2;
-        core::device_register<uint32_t, MATCH> match3;
-        core::device_register<uint32_t, MATCH> match4;
-        core::device_register<uint32_t, WAKE_ON_LAN> wake_on_lan;
-        core::device_register<uint32_t, STRETCH> stretch;
-        core::device_register<uint32_t, STACKED_VLAN> stacked_vlan;
-        core::device_register<uint32_t, TX_PFC_PAUSE> tx_pfc_pause;
-        core::device_register<uint32_t, SPEC_ADDR1_MASK_BOT> spec_addr1_mask_bot;
-        core::device_register<uint32_t, SPEC_ADDR1_MASK_TOP> spec_addr1_mask_top;
+        core::device_register<uint32_t> hashl;
+        core::device_register<uint32_t> hashh;
+        core::device_register<uint32_t> laddr1l;
+        core::device_register<uint32_t> laddr1h;
+        core::device_register<uint32_t> laddr2l;
+        core::device_register<uint32_t> laddr2h;
+        core::device_register<uint32_t> laddr3l;
+        core::device_register<uint32_t> laddr3h;
+        core::device_register<uint32_t> laddr4l;
+        core::device_register<uint32_t> laddr4h;
+        core::device_register<MATCH> match1;
+        core::device_register<MATCH> match2;
+        core::device_register<MATCH> match3;
+        core::device_register<MATCH> match4;
+        core::device_register<WAKE_ON_LAN> wake_on_lan;
+        core::device_register<STRETCH> stretch;
+        core::device_register<STACKED_VLAN> stacked_vlan;
+        core::device_register<TX_PFC_PAUSE> tx_pfc_pause;
+        core::device_register<uint32_t> spec_addr1_mask_bot;
+        core::device_register<uint32_t> spec_addr1_mask_top;
         uint32_t reserved_2[11];
-        core::device_register<uint32_t, MODULE_ID> module_id;
-        core::device_register<uint32_t, OCTTXL> octtxl;
-        core::device_register<uint32_t, OCTTXH> octtxh;
-        core::device_register<uint32_t, TXCNT> txcnt;
-        core::device_register<uint32_t, TXBCCNT> txbccnt;
-        core::device_register<uint32_t, TXMCCNT> txmccnt;
-        core::device_register<uint32_t, TXPAUSECNT> txpausecnt;
-        core::device_register<uint32_t, TX64CNT> tx64cnt;
-        core::device_register<uint32_t, TX65CNT> tx65cnt;
-        core::device_register<uint32_t, TX128CNT> tx128cnt;
-        core::device_register<uint32_t, TX256CNT> tx256cnt;
-        core::device_register<uint32_t, TX512CNT> tx512nt;
-        core::device_register<uint32_t, TX1024CNT> tx1024cnt;
+        core::device_register<MODULE_ID> module_id;
+        core::device_register<uint32_t> octtxl;
+        core::device_register<OCTTXH> octtxh;
+        core::device_register<uint32_t> txcnt;
+        core::device_register<uint32_t> txbccnt;
+        core::device_register<uint32_t> txmccnt;
+        core::device_register<TXPAUSECNT> txpausecnt;
+        core::device_register<uint32_t> tx64cnt;
+        core::device_register<uint32_t> tx65cnt;
+        core::device_register<uint32_t> tx128cnt;
+        core::device_register<uint32_t> tx256cnt;
+        core::device_register<uint32_t> tx512nt;
+        core::device_register<uint32_t> tx1024cnt;
         uint32_t reserved_3;
-        core::device_register<uint32_t, TXURUNCNT> txuruncnt;
-        core::device_register<uint32_t, SNGLCOLL> snglcoll;
-        core::device_register<uint32_t, MULTICOLL> multicoll;
-        core::device_register<uint32_t, EXCESSCOLLCNT> excesscollcnt;
-        core::device_register<uint32_t, LATECOLLCNT> latecollcnt;
-        core::device_register<uint32_t, TXDEFERCNT> txdefercnt;
-        core::device_register<uint32_t, TXCSENSECNT> txcsensecnt;
-        core::device_register<uint32_t, OCTRXL> octrxl;
-        core::device_register<uint32_t, OCTRXH> octrxh;
-        core::device_register<uint32_t, RXCNT> rxcnt;
-        core::device_register<uint32_t, RXBROADCNT> rxbroadcnt;
-        core::device_register<uint32_t, RXMULTICNT> rxmulticnt;
-        core::device_register<uint32_t, RXPAUSECNT> rxpausecnt;
-        core::device_register<uint32_t, RX64CNT> rx64cnt;
-        core::device_register<uint32_t, RX65CNT> rx65cnt;
-        core::device_register<uint32_t, RX128CNT> rx128cnt;
-        core::device_register<uint32_t, RX256CNT> rx256cnt;
-        core::device_register<uint32_t, RX512CNT> rx512cnt;
-        core::device_register<uint32_t, RX1024CNT> rx1024cnt;
+        core::device_register<uint32_t> txuruncnt;
+        core::device_register<SNGLCOLL> snglcoll;
+        core::device_register<MULTICOLL> multicoll;
+        core::device_register<EXCESSCOLLCNT> excesscollcnt;
+        core::device_register<LATECOLLCNT> latecollcnt;
+        core::device_register<TXDEFERCNT> txdefercnt;
+        core::device_register<TXCSENSECNT> txcsensecnt;
+        core::device_register<uint32_t> octrxl;
+        core::device_register<OCTRXH> octrxh;
+        core::device_register<uint32_t> rxcnt;
+        core::device_register<uint32_t> rxbroadcnt;
+        core::device_register<uint32_t> rxmulticnt;
+        core::device_register<RXPAUSECNT> rxpausecnt;
+        core::device_register<uint32_t> rx64cnt;
+        core::device_register<uint32_t> rx65cnt;
+        core::device_register<uint32_t> rx128cnt;
+        core::device_register<uint32_t> rx256cnt;
+        core::device_register<uint32_t> rx512cnt;
+        core::device_register<uint32_t> rx1024cnt;
         uint32_t reserved_4;
-        core::device_register<uint32_t, RXUNDRCNT> rxundrcnt;
-        core::device_register<uint32_t, RXOVRCNT> rxovrcnt;
-        core::device_register<uint32_t, RXJABCNT> rxjabcnt;
-        core::device_register<uint32_t, RXFCSCNT> rxfcscnt;
-        core::device_register<uint32_t, RXLENGTHCNT> rxlengthcnt;
-        core::device_register<uint32_t, RXSYMBCNT> rxsymbcnt;
-        core::device_register<uint32_t, RXALIGNCNT> rxaligncnt;
-        core::device_register<uint32_t, RXRESERRCNT> rxreserrcnt;
-        core::device_register<uint32_t, RXORCNT> rxorcnt;
-        core::device_register<uint32_t, RXIPCCNT> rxipccnt;
-        core::device_register<uint32_t, RXTCPCCNT> rxtcpccnt;
-        core::device_register<uint32_t, RXUDPCCNT> rxudpccnt;
+        core::device_register<RXUNDRCNT> rxundrcnt;
+        core::device_register<RXOVRCNT> rxovrcnt;
+        core::device_register<RXJABCNT> rxjabcnt;
+        core::device_register<RXFCSCNT> rxfcscnt;
+        core::device_register<RXLENGTHCNT> rxlengthcnt;
+        core::device_register<RXSYMBCNT> rxsymbcnt;
+        core::device_register<RXALIGNCNT> rxaligncnt;
+        core::device_register<RXRESERRCNT> rxreserrcnt;
+        core::device_register<RXORCNT> rxorcnt;
+        core::device_register<RXIPCCNT> rxipccnt;
+        core::device_register<RXTCPCCNT> rxtcpccnt;
+        core::device_register<RXUDPCCNT> rxudpccnt;
         uint32_t reserved_5[52];
-        core::device_register<uint32_t, DESIGN_CFG2> design_cfg2;
-        core::device_register<uint32_t, DESIGN_CFG3> design_cfg3;
-        core::device_register<uint32_t, DESIGN_CFG4> design_cfg4;
-        core::device_register<uint32_t, DESIGN_CFG5> design_cfg5;
+        core::device_register<DESIGN_CFG2> design_cfg2;
+        core::device_register<DESIGN_CFG3> design_cfg3;
+        core::device_register<DESIGN_CFG4> design_cfg4;
+        core::device_register<DESIGN_CFG5> design_cfg5;
     };
 
 #pragma pack(pop)
@@ -936,6 +718,9 @@ private:
     auto clear_status_registers() -> void;
     auto disable_interrupts() -> void;
     auto find_optimal_mdc_divisor(uint32_t cpu_1x_clock) -> uint32_t;
+
+    auto mdio_read() -> void;
+    auto mdio_write() -> void;
 
     struct register_map* map_;
 };

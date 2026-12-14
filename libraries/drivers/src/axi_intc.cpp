@@ -23,7 +23,7 @@ auto axi_intc::master_enable() -> int {
     map_->int_acknowledge.write(std::numeric_limits<uint32_t>::max());
 
     const MER mer {.ME = 1, .HIE = 0, .RES = {}};
-    map_->master_enable.write(mer);
+    map_->master_enable.write_bits(mer);
     return 0;
 }
 
@@ -32,7 +32,7 @@ auto axi_intc::hardware_interrupt_enable() -> int {
     map_->int_acknowledge.write(std::numeric_limits<uint32_t>::max());
 
     const MER mer {.ME = 1, .HIE = 1, .RES = {}};
-    map_->master_enable.write(mer);
+    map_->master_enable.write_bits(mer);
     return 0;
 }
 

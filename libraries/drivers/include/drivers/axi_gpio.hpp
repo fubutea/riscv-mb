@@ -48,15 +48,15 @@ public:
     static_assert(sizeof(IP_ISR) == sizeof(uint32_t));
 
     struct register_map {
-        core::device_register<uint32_t, GPIO_DATA> gpio_data;
-        core::device_register<uint32_t, GPIO_TRI> gpio_tri;
-        core::device_register<uint32_t, GPIO_DATA> gpio2_data;
-        core::device_register<uint32_t, GPIO_TRI> gpio2_tri;
+        core::device_register<GPIO_DATA> gpio_data;
+        core::device_register<GPIO_TRI> gpio_tri;
+        core::device_register<GPIO_DATA> gpio2_data;
+        core::device_register<GPIO_TRI> gpio2_tri;
         uint32_t reserved[67];
-        core::device_register<uint32_t, GIER> gier;
-        core::device_register<uint32_t, IP_ISR> ip_sr;
+        core::device_register<GIER> gier;
+        core::device_register<IP_ISR> ip_sr;
         uint32_t reserved_2;
-        core::device_register<uint32_t, IP_IER> ip_ier;
+        core::device_register<IP_IER> ip_ier;
     };
 
 #pragma pack(pop)

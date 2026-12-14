@@ -24,10 +24,10 @@ auto cadence_gem::initialize(const settings& s) -> bool {
 auto cadence_gem::init_controller() -> void {
     // clear network control register
     NWCTRL nwctrl {};
-    map_->nwctrl.write(nwctrl);
+    map_->nwctrl.write_bits(nwctrl);
     // clear statistics register
     nwctrl.statistics_clear = 1U;
-    map_->nwctrl.write(nwctrl);
+    map_->nwctrl.write_bits(nwctrl);
 
     clear_status_registers();
     disable_interrupts();
@@ -70,15 +70,14 @@ auto cadence_gem::configure_controller(const settings& s) -> bool {
                  .bad_preamble_enable   = 0,
                  .ignore_ipg_rx_err     = 0,
                  .unidir_en             = 0};
-    map_->nwcfg.write(nwcfg);
+    map_->nwcfg.write_bits(nwcfg);
 
     // set MAC address
     const std::array<uint8_t, 6U>& mac = s.device_mac.octets();
-    const SPEC_ADDR1_MASK_BOT spec_addr1_bot {
-        .mask_bits =
-            static_cast<uint32_t>(mac[0] | (mac[1] << 8U) | (mac[2] << 16U) | (mac[3] << 24U))};
-    const SPEC_ADDR1_MASK_TOP spec_addr1_top {.mask_bits =
-                                                  static_cast<uint32_t>(mac[4] | (mac[5] << 8U))};
+    const uint32_t spec_addr1_bot =
+        static_cast<uint32_t>(mac[0] | (mac[1] << 8U) | (mac[2] << 16U) | (mac[3] << 24U));
+
+    const uint32_t spec_addr1_top = static_cast<uint32_t>(mac[4] | (mac[5] << 8U));
 
     map_->spec_addr1_mask_bot.write(spec_addr1_bot);
     map_->spec_addr1_mask_top.write(spec_addr1_top);
@@ -89,13 +88,13 @@ auto cadence_gem::configure_controller(const settings& s) -> bool {
     dmacr.rx_size             = 0b11;    // Use full configured addressable space (8kB)
     dmacr.tx_size             = 0b1;     // Use full configured addressable space (1kB)
     dmacr.checksum_offloading = 0b1;
-    map_->dmacr.write(dmacr);
+    map_->dmacr.write_bits(dmacr);
 
     NWCTRL nwctrl {};
     nwctrl.management_port_enable = 0b1;
     nwctrl.rx_enable              = 0b1;
     nwctrl.tx_enable              = 0b1;
-    map_->nwctrl.write(nwctrl);
+    map_->nwctrl.write_bits(nwctrl);
 
     return true;
 }
@@ -113,14 +112,14 @@ auto cadence_gem::clear_status_registers() -> void {
                .reserved             = {}
 
     };
-    map_->txsr.write(txsr);
+    map_->txsr.write_bits(txsr);
 
     RXSR rxsr {.buffer_not_available = 1,
                .frame_received       = 1,
                .receive_overrun      = 1,
                .hresp_not_ok         = 1,
                .reserved             = {}};
-    map_->rxsr.write(rxsr);
+    map_->rxsr.write_bits(rxsr);
 }
 
 auto cadence_gem::disable_interrupts() -> void {
@@ -145,7 +144,7 @@ auto cadence_gem::disable_interrupts() -> void {
              .reserved_2              = {},
              .tsu_sec_increment       = 1,
              .reserved_3              = {}};
-    map_->idr.write(idr);
+    map_->idr.write_bits(idr);
 }
 
 auto cadence_gem::find_optimal_mdc_divisor(const uint32_t cpu_1x_clock) -> uint32_t {

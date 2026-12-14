@@ -51,20 +51,20 @@ auto axi_timer::init(const settings& s) -> void {
               .ENALL = 0,
               .CASC  = 0,
               .RES {}};
-    map_->tcsr0.write(t0);
+    map_->tcsr0.write_bits(t0);
 
     t0.LOAD0 = 0;
     t0.ENT0  = 1;
     t0.ENIT0 = 1;
     t0.UDT0  = 1;
     t0.ARHT0 = 1;
-    map_->tcsr0.write(t0);
+    map_->tcsr0.write_bits(t0);
 }
 
 auto axi_timer::acknowledge_interrupt() -> void {
     if(const TCSR0 t = map_->tcsr0.read_bits(); t.T0INT) {
         // cleared by writing 1, so just write-back current value
-        map_->tcsr0.write(t);
+        map_->tcsr0.write_bits(t);
     }
 }
 

@@ -274,16 +274,16 @@ public:
     };
 
     struct register_map {
-        core::device_register<uint32_t, ISR> int_status;
-        core::device_register<uint32_t, IPR> int_pending;
-        core::device_register<uint32_t, IER> int_enable;
-        core::device_register<uint32_t, IAR> int_acknowledge;
-        core::device_register<uint32_t, SIE> set_int_enables;
-        core::device_register<uint32_t, CIE> clear_int_enables;
-        core::device_register<uint32_t, IVR> int_vector;
-        core::device_register<uint32_t, MER> master_enable;
-        core::device_register<uint32_t, IMR> int_mode;
-        core::device_register<uint32_t, ILR> int_level;
+        core::device_register<ISR> int_status;
+        core::device_register<IPR> int_pending;
+        core::device_register<IER> int_enable;
+        core::device_register<IAR> int_acknowledge;
+        core::device_register<SIE> set_int_enables;
+        core::device_register<CIE> clear_int_enables;
+        core::device_register<IVR> int_vector;
+        core::device_register<MER> master_enable;
+        core::device_register<IMR> int_mode;
+        core::device_register<ILR> int_level;
     };
 
 #pragma pack(pop)

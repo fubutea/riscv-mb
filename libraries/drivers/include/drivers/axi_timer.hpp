@@ -32,14 +32,6 @@ public:
         uint32_t RES   : 20;
     };
 
-    struct TLR {
-        uint32_t TLR : 32;
-    };
-
-    struct TCR {
-        uint32_t TCR : 32;
-    };
-
     struct TCSR1 {
         uint32_t MDT1  : 1;
         uint32_t UDT1  : 1;
@@ -56,14 +48,14 @@ public:
     };
 
     struct register_map {
-        core::device_register<uint32_t, TCSR0> tcsr0;    //! Timer 0 control and status register
-        core::device_register<uint32_t, TLR> tlr0;       //! Timer 0 load register
-        core::device_register<uint32_t, TCR> tcr0;       //! Timer 0 counter register
-        uint64_t res_0;                                  //! Reserved
-        core::device_register<uint32_t, TCSR1> tcsr1;    //! Timer 1 control and status register
-        core::device_register<uint32_t, TLR> tlr1;       //! Timer 1 load register
-        core::device_register<uint32_t, TCR> tcr1;       //! Timer 1 counter register
-        uint32_t res_1;                                  //! Reserved
+        core::device_register<TCSR0> tcsr0;      //! Timer 0 control and status register
+        core::device_register<uint32_t> tlr0;    //! Timer 0 load register
+        core::device_register<uint32_t> tcr0;    //! Timer 0 counter register
+        uint64_t res_0;                          //! Reserved
+        core::device_register<TCSR1> tcsr1;      //! Timer 1 control and status register
+        core::device_register<uint32_t> tlr1;    //! Timer 1 load register
+        core::device_register<uint32_t> tcr1;    //! Timer 1 counter register
+        uint32_t res_1;                          //! Reserved
     };
 
 #pragma pack(pop)

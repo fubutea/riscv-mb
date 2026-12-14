@@ -32,7 +32,7 @@ static void test_func(void*);
 }
 #endif
 
-int main() {
+auto main() -> void {
     uart_drv.init(
         drivers::uart_driver::settings {.uart_ref_clock = XPAR_MICROBLAZE_RISCV_TIMEBASE_FREQUENCY,
                                         .baudrate       = drivers::uart_driver::B115200});
