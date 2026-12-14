@@ -2,16 +2,21 @@
 #define DRIVERS_CADENCE_GEM_HPP
 
 #include <cstdint>
-#include <stdint.h>
 
-#include <sys/register.hpp>
+#include <core/io_operations.hpp>
+#include <core/mac.hpp>
+#include <core/register.hpp>
 
 namespace drivers {
 
-class cadence_gem {
+/* Consult UG585 v1.14 p. 1324 */
+
+class cadence_gem : public core::io_operations {
 public:
 #pragma pack(push, 1)
 
+    /*! \brief Network control register.
+     */
     struct NWCTRL {
         uint32_t reserved                : 1;
         uint32_t local_loopback          : 1;
@@ -35,8 +40,10 @@ public:
 
     static_assert(sizeof(NWCTRL) == sizeof(uint32_t));
 
+    /*! \brief Network configuration register.
+     */
     struct NWCFG {
-        uint32_t speed_100_enable      : 1;
+        uint32_t speed                 : 1;
         uint32_t full_duplex_enable    : 1;
         uint32_t nvlan_discard_mask    : 1;
         uint32_t reserved              : 1;
@@ -46,452 +53,891 @@ public:
         uint32_t ucast_hash_enable     : 1;
         uint32_t enable_rx_1536        : 1;
         uint32_t ext_addr_match_enable : 1;
-        uint32_t speed_1000_enable     : 1;
+        uint32_t gigabit_mode_enable   : 1;
         uint32_t pcs_select            : 1;
         uint32_t retry_test_enable     : 1;
-        uint32_t pause_en : 1 uint32_t recv_buf_offset : 2;
-        uint32_t length_err_discard                    : 1;
-        uint32_t fcs_remove                            : 1;
-        uint32_t mdc_clock_div                         : 3;
-        uint32_t dbus_width                            : 22;
-        uint32_t pause_copy_disable                    : 1;
-        uint32_t rx_csum_enable                        : 1;
-        uint32_t hdrx_en                               : 1;
-        uint32_t fcs_ignore                            : 1;
-        uint32_t sgmii_enable                          : 1;
-        uint32_t ipg_stretch_enable                    : 1;
-        uint32_t bad_preamble_enable                   : 1;
-        uint32_t ignore_ipg_rx_err                     : 1;
-        uint32_t unidir_en                             : 1;
+        uint32_t pause_en              : 1;
+        uint32_t recv_buf_offset       : 2;
+        uint32_t length_err_discard    : 1;
+        uint32_t fcs_remove            : 1;
+        uint32_t mdc_clock_div         : 3;
+        uint32_t dbus_width            : 2;
+        uint32_t pause_copy_disable    : 1;
+        uint32_t rx_csum_enable        : 1;
+        uint32_t hdrx_en               : 1;
+        uint32_t fcs_ignore            : 1;
+        uint32_t sgmii_enable          : 1;
+        uint32_t ipg_stretch_enable    : 1;
+        uint32_t bad_preamble_enable   : 1;
+        uint32_t ignore_ipg_rx_err     : 1;
+        uint32_t unidir_en             : 1;
     };
 
     static_assert(sizeof(NWCFG) == sizeof(uint32_t));
 
-    struct NWSR { };
+    /*! \brief Network status register.
+     */
+    struct NWSR {
+        uint32_t pcs_link_state      : 1;
+        uint32_t status_mdio_in      : 1;
+        uint32_t phy_mgmt_idle       : 1;
+        uint32_t pcs_autoneg_dup_res : 1;
+        uint32_t autoneg_paus_rx_res : 1;
+        uint32_t autoneg_paus_tx_res : 1;
+        uint32_t pfc_pri_pause_neg   : 1;
+        uint32_t reserved            : 25;
+    };
 
     static_assert(sizeof(NWSR) == sizeof(uint32_t));
 
-    struct DMACR { };
+    /*! \brief DMA configuration register.
+     */
+    struct DMACR {
+        uint32_t burst_length              : 5;
+        uint32_t reserved                  : 1;
+        uint32_t endian_swap_mgmt_enable   : 1;
+        uint32_t endian_swap_packet_enable : 1;
+        uint32_t rx_size                   : 2;
+        uint32_t tx_size                   : 1;
+        uint32_t checksum_offloading       : 1;
+        uint32_t reserved_1                : 4;
+        uint32_t dma_rx_buf_size           : 8;
+        uint32_t disc_when_no_ahb          : 1;
+        uint32_t reserved_2                : 7;
+    };
 
     static_assert(sizeof(DMACR) == sizeof(uint32_t));
 
-    struct TXSR { };
+    /*! \brief Transmit status.
+     */
+    struct TXSR {
+        uint32_t used_bit_read        : 1;
+        uint32_t frame_rx             : 1;
+        uint32_t retry_limit_exceeded : 1;
+        uint32_t tx_go                : 1;
+        uint32_t tx_frame_corruption  : 1;
+        uint32_t tx_complete          : 1;
+        uint32_t tx_underrun          : 1;
+        uint32_t late_collision       : 1;
+        uint32_t hresp_no_ok          : 1;
+        uint32_t reserved             : 23;
+    };
 
     static_assert(sizeof(TXSR) == sizeof(uint32_t));
 
-    struct RXQBASE { };
+    /*! \brief Receive buffer queue base address.
+     */
+    struct RXQBASE {
+        uint32_t reserved : 2;
+        uint32_t address  : 30;
+    };
 
     static_assert(sizeof(RXQBASE) == sizeof(uint32_t));
 
-    struct TXQBASE { };
+    /*! \brief Transmit buffer queue base address.
+     */
+    struct TXQBASE {
+        uint32_t reserved : 2;
+        uint32_t address  : 30;
+    };
 
     static_assert(sizeof(TXQBASE) == sizeof(uint32_t));
 
-    struct RXSR { };
+    struct RXSR {
+        uint32_t buffer_not_available : 1;
+        uint32_t frame_received       : 1;
+        uint32_t receive_overrun      : 1;
+        uint32_t hresp_not_ok         : 1;
+        uint32_t reserved             : 28;
+    };
 
     static_assert(sizeof(RXSR) == sizeof(uint32_t));
 
-    struct ISR { };
+    /*! \brief Interrupt status.
+     */
+    struct ISR {
+        uint32_t mgmt_frame_sent         : 1;
+        uint32_t receive_complete        : 1;
+        uint32_t rx_used_bit_read        : 1;
+        uint32_t tx_used_bit_read        : 1;
+        uint32_t reserved                : 1;
+        uint32_t retry_limit_exceeded    : 1;
+        uint32_t tx_frame_corruption     : 1;
+        uint32_t tx_complete             : 1;
+        uint32_t reserved_1              : 1;
+        uint32_t link_change             : 1;
+        uint32_t rx_overrun              : 1;
+        uint32_t hresp_not_ok            : 1;
+        uint32_t pause_frame_nonzero     : 1;
+        uint32_t pause_time_zero         : 1;
+        uint32_t pause_frame_transmitted : 1;
+        uint32_t external_interrupt      : 1;
+        uint32_t auto_neg_complete       : 1;
+        uint32_t partner_pg_rx           : 1;
+        uint32_t reserved_2              : 8;
+        uint32_t tsu_sec_increment       : 1;
+        uint32_t reserved_3              : 5;
+    };
 
     static_assert(sizeof(ISR) == sizeof(uint32_t));
 
-    struct IER { };
+    /*! \brief Interrupt enable.
+     */
+    struct IER {
+        uint32_t mgmt_frame_sent         : 1;
+        uint32_t receive_complete        : 1;
+        uint32_t rx_used_bit_read        : 1;
+        uint32_t tx_used_bit_read        : 1;
+        uint32_t tx_buffer_underrun      : 1;
+        uint32_t retry_limit_exceeded    : 1;
+        uint32_t tx_frame_corruption     : 1;
+        uint32_t tx_complete             : 1;
+        uint32_t reserved_1              : 1;
+        uint32_t link_change             : 1;
+        uint32_t rx_overrun              : 1;
+        uint32_t hresp_not_ok            : 1;
+        uint32_t pause_frame_nonzero     : 1;
+        uint32_t pause_time_zero         : 1;
+        uint32_t pause_frame_transmitted : 1;
+        uint32_t external_interrupt      : 1;
+        uint32_t auto_neg_complete       : 1;
+        uint32_t partner_pg_rx           : 1;
+        uint32_t reserved_2              : 8;
+        uint32_t tsu_sec_increment       : 1;
+        uint32_t reserved_3              : 5;
+    };
 
     static_assert(sizeof(IER) == sizeof(uint32_t));
 
-    struct IDR { };
+    /*! \brief Interrupt disable.
+     */
+    struct IDR {
+        uint32_t mgmt_frame_sent         : 1;
+        uint32_t receive_complete        : 1;
+        uint32_t rx_used_bit_read        : 1;
+        uint32_t tx_used_bit_read        : 1;
+        uint32_t tx_buffer_underrun      : 1;
+        uint32_t retry_limit_exceeded    : 1;
+        uint32_t tx_frame_corruption     : 1;
+        uint32_t tx_complete             : 1;
+        uint32_t reserved_1              : 1;
+        uint32_t link_change             : 1;
+        uint32_t rx_overrun              : 1;
+        uint32_t hresp_not_ok            : 1;
+        uint32_t pause_frame_nonzero     : 1;
+        uint32_t pause_time_zero         : 1;
+        uint32_t pause_frame_transmitted : 1;
+        uint32_t external_interrupt      : 1;
+        uint32_t auto_neg_complete       : 1;
+        uint32_t partner_pg_rx           : 1;
+        uint32_t reserved_2              : 8;
+        uint32_t tsu_sec_increment       : 1;
+        uint32_t reserved_3              : 5;
+    };
 
     static_assert(sizeof(IDR) == sizeof(uint32_t));
 
-    struct IMR { };
+    /*! \brief Interrupt mask status.
+     */
+    struct IMR {
+        uint32_t mgmt_frame_sent         : 1;
+        uint32_t receive_complete        : 1;
+        uint32_t rx_used_bit_read        : 1;
+        uint32_t tx_used_bit_read        : 1;
+        uint32_t tx_buffer_underrun      : 1;
+        uint32_t retry_limit_exceeded    : 1;
+        uint32_t tx_frame_corruption     : 1;
+        uint32_t tx_complete             : 1;
+        uint32_t reserved_1              : 1;
+        uint32_t link_change             : 1;
+        uint32_t rx_overrun              : 1;
+        uint32_t hresp_not_ok            : 1;
+        uint32_t pause_frame_nonzero     : 1;
+        uint32_t pause_time_zero         : 1;
+        uint32_t pause_frame_transmitted : 1;
+        uint32_t external_interrupt      : 1;
+        uint32_t auto_neg_complete       : 1;
+        uint32_t partner_pg_rx           : 1;
+        uint32_t reserved_2              : 8;
+        uint32_t tsu_sec_increment       : 1;
+        uint32_t reserved_3              : 5;
+    };
 
     static_assert(sizeof(IMR) == sizeof(uint32_t));
 
-    struct PHYMNTNC { };
+    /*! \brief PHY maintenance register.
+     */
+    struct PHYMNTNC {
+        uint32_t data             : 16;
+        uint32_t must_10          : 2;
+        uint32_t register_address : 5;
+        uint32_t phy_address      : 5;
+        uint32_t operation        : 2;    // 0b10 is read, 0b01 is write.
+        uint32_t clause_22        : 1;
+    };
 
     static_assert(sizeof(PHYMNTNC) == sizeof(uint32_t));
 
-    struct RXPAUSE { };
+    /*! \brief Received pause quantum.
+     */
+    struct RXPAUSE {
+        uint32_t rx_pauseq : 16;
+        uint32_t reserved  : 16;
+    };
 
     static_assert(sizeof(RXPAUSE) == sizeof(uint32_t));
 
-    struct TXPAUSE { };
+    /*! \brief Received pause quantum.
+     */
+    struct TXPAUSE {
+        uint32_t rx_pauseq : 16;
+        uint32_t reserved  : 16;
+    };
 
     static_assert(sizeof(TXPAUSE) == sizeof(uint32_t));
 
-    struct HASHL { };
+    /*! \brief Hash register bottom [31:0].
+     */
+    struct HASHL {
+        uint32_t address : 32;
+    };
 
     static_assert(sizeof(HASHL) == sizeof(uint32_t));
 
-    struct HASHH { };
+    /*! \brief Hash register top [63:32].
+     */
+    struct HASHH {
+        uint32_t address : 32;
+    };
 
     static_assert(sizeof(HASHH) == sizeof(uint32_t));
 
-    struct LADDR1L { };
+    /*! \brief Specific address bottom [31:0]
+     */
+    struct LADDRL {
+        uint32_t address : 32;
+    };
 
-    static_assert(sizeof(LADDR1L) == sizeof(uint32_t));
+    static_assert(sizeof(LADDRL) == sizeof(uint32_t));
 
-    struct LADDR1H { };
+    /*! \brief Specific address top [63:32]
+     */
+    struct LADDRH {
+        uint32_t address : 32;
+    };
 
-    static_assert(sizeof(LADDR1H) == sizeof(uint32_t));
+    static_assert(sizeof(LADDRH) == sizeof(uint32_t));
 
-    struct LADDR2L { };
+    /*! \brief Type ID match.
+     */
+    struct MATCH {
+        uint32_t type_id_match : 16;
+        uint32_t reserved      : 15;
+        uint32_t copy_en       : 1;
+    };
 
-    static_assert(sizeof(LADDR2L) == sizeof(uint32_t));
+    static_assert(sizeof(MATCH) == sizeof(uint32_t));
 
-    struct LADDR2H { };
-
-    static_assert(sizeof(LADDR2H) == sizeof(uint32_t));
-
-    struct LADDR3L { };
-
-    static_assert(sizeof(LADDR3L) == sizeof(uint32_t));
-
-    struct LADDR3H { };
-
-    static_assert(sizeof(LADDR3H) == sizeof(uint32_t));
-
-    struct LADDR4L { };
-
-    static_assert(sizeof(LADDR4L) == sizeof(uint32_t));
-
-    struct LADDR4H { };
-
-    static_assert(sizeof(LADDR4H) == sizeof(uint32_t));
-
-    struct MATCH1 { };
-
-    static_assert(sizeof(MATCH1) == sizeof(uint32_t));
-
-    struct MATCH2 { };
-
-    static_assert(sizeof(MATCH2) == sizeof(uint32_t));
-
-    struct MATCH3 { };
-
-    static_assert(sizeof(MATCH3) == sizeof(uint32_t));
-
-    struct MATCH4 { };
-
-    static_assert(sizeof(MATCH4) == sizeof(uint32_t));
-
-    struct WAKE_ON_LAN { };
+    /*! \brief Wake on LAN.
+     */
+    struct WAKE_ON_LAN {
+        uint32_t arp_req_ip_addr   : 16;
+        uint32_t magic_pkt_en      : 1;
+        uint32_t arp_req_en        : 1;
+        uint32_t spec_addr_reg1_en : 1;
+        uint32_t multi_hash_en     : 1;
+        uint32_t reserved          : 12;
+    };
 
     static_assert(sizeof(WAKE_ON_LAN) == sizeof(uint32_t));
 
-    struct STRETCH { };
+    /*! \brief IPG stretch register.
+     */
+    struct STRETCH {
+        uint32_t ipg_stretch : 16;
+        uint32_t reserved    : 16;
+    };
 
     static_assert(sizeof(STRETCH) == sizeof(uint32_t));
 
-    struct STACKED_VLAN { };
+    /*! \brief Stacked VLAN register.
+     */
+    struct STACKED_VLAN {
+        uint32_t user_def_vlan_type : 16;
+        uint32_t reserved           : 15;
+        uint32_t stacked_vlan_en    : 1;
+    };
 
     static_assert(sizeof(STACKED_VLAN) == sizeof(uint32_t));
 
-    struct TX_PFC_PAUSE { };
+    /*! \brief Transmit PFC pause register.
+     */
+    struct TX_PFC_PAUSE {
+        uint32_t pri_en_vec_val : 8;
+        uint32_t pauseq_sel     : 8;
+        uint32_t reserved       : 16;
+    };
 
     static_assert(sizeof(TX_PFC_PAUSE) == sizeof(uint32_t));
 
-    struct SPEC_ADDR1_MASK_BOT { };
+    /*! \brief Specific address mask 1 bottom.
+     */
+    struct SPEC_ADDR1_MASK_BOT {
+        uint32_t mask_bits;
+    };
 
     static_assert(sizeof(SPEC_ADDR1_MASK_BOT) == sizeof(uint32_t));
 
-    struct SPEC_ADDR1_MASK_TOP { };
+    /*! \brief Specific address mask 1 top.
+     */
+    struct SPEC_ADDR1_MASK_TOP {
+        uint32_t mask_bits;
+    };
 
     static_assert(sizeof(SPEC_ADDR1_MASK_TOP) == sizeof(uint32_t));
 
-    struct MODULE_ID { };
+    /*! \brief Module ID.
+     */
+    struct MODULE_ID {
+        uint32_t module_revision : 16;
+        uint32_t module_id       : 16;
+    };
 
     static_assert(sizeof(MODULE_ID) == sizeof(uint32_t));
 
-    struct OCTTXL { };
+    /*! \brief Octets transmitted [31:0] in frame without error.
+     */
+    struct OCTTXL {
+        uint32_t transmitted_octets;
+    };
 
     static_assert(sizeof(OCTTXL) == sizeof(uint32_t));
 
-    struct OCTTXH { };
+    /*! \brief Octets transmitted [47:32] in frame without error.
+     */
+    struct OCTTXH {
+        uint32_t transmitted_octets : 16;
+        uint32_t reserved           : 16;
+    };
 
     static_assert(sizeof(OCTTXH) == sizeof(uint32_t));
 
-    struct TXCNT { };
+    /*! \brief Frames transmitted.
+     */
+    struct TXCNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TXCNT) == sizeof(uint32_t));
 
-    struct TXBCCNT { };
+    /*! \brief Broadcast frames transmitted.
+     */
+    struct TXBCCNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TXBCCNT) == sizeof(uint32_t));
 
-    struct TXMCCNT { };
+    /*! \brief Multicast frames transmitted.
+     */
+    struct TXMCCNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TXMCCNT) == sizeof(uint32_t));
 
-    struct TXPAUSECNT { };
+    /*! \brief Pause frames transmitted.
+     */
+    struct TXPAUSECNT {
+        uint32_t count    : 16;
+        uint32_t reserved : 16;
+    };
 
     static_assert(sizeof(TXPAUSECNT) == sizeof(uint32_t));
 
-    struct TX64CNT { };
+    /*! \brief Frames with 64-byte length transmitted.
+     */
+    struct TX64CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TX64CNT) == sizeof(uint32_t));
 
-    struct TX65CNT { };
+    /*! \brief Frames with 65 to 127 byte length transmitted.
+     */
+    struct TX65CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TX65CNT) == sizeof(uint32_t));
 
-    struct TX128CNT { };
+    /*! \brief Frames with 128 to 255 byte length transmitted.
+     */
+    struct TX128CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TX128CNT) == sizeof(uint32_t));
 
-    struct TX128CNT { };
-
-    static_assert(sizeof(TX128CNT) == sizeof(uint32_t));
-
-    struct TX256CNT { };
+    /*! \brief Frames with 256 to 511 byte length transmitted.
+     */
+    struct TX256CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TX256CNT) == sizeof(uint32_t));
 
-    struct TX512CNT { };
+    /*! \brief Frames with 512 to 1023 byte length transmitted.
+     */
+    struct TX512CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TX512CNT) == sizeof(uint32_t));
 
-    struct TX1024CNT { };
+    /*! \brief Frames with 1024 to 1518 byte length transmitted.
+     */
+    struct TX1024CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TX1024CNT) == sizeof(uint32_t));
 
-    struct TXURUNCNT { };
+    /*! \brief Transmit underruns.
+     */
+    struct TXURUNCNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(TXURUNCNT) == sizeof(uint32_t));
 
-    struct SNGLCOLL { };
+    /*! \brief Single collision frames.
+     */
+    struct SNGLCOLL {
+        uint32_t count    : 18;
+        uint32_t reserved : 14;
+    };
 
     static_assert(sizeof(SNGLCOLL) == sizeof(uint32_t));
 
-    struct MULTICOLL { };
+    /*! \brief Multiple collision frames.
+     */
+    struct MULTICOLL {
+        uint32_t count    : 18;
+        uint32_t reserved : 14;
+    };
 
     static_assert(sizeof(MULTICOLL) == sizeof(uint32_t));
 
-    struct EXCESSCOLLCNT { };
+    /*! \brief Excessive collision frames.
+     */
+    struct EXCESSCOLLCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(EXCESSCOLLCNT) == sizeof(uint32_t));
 
-    struct LATECOLLCNT { };
+    /*! \brief Late collisions.
+     */
+    struct LATECOLLCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(LATECOLLCNT) == sizeof(uint32_t));
 
-    struct TXDEFERCNT { };
+    /*! \brief Deferred Transmission Frames.
+     */
+    struct TXDEFERCNT {
+        uint32_t count    : 18;
+        uint32_t reserved : 14;
+    };
 
     static_assert(sizeof(TXDEFERCNT) == sizeof(uint32_t));
 
-    struct TXCSENSECNT { };
+    /*! \brief Carrier sense errors.
+     */
+    struct TXCSENSECNT {
+
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(TXCSENSECNT) == sizeof(uint32_t));
 
-    struct OCTRXL { };
+    /*! \brief Octests received [31:0].
+     */
+    struct OCTRXL {
+        uint32_t count;
+    };
 
     static_assert(sizeof(OCTRXL) == sizeof(uint32_t));
 
-    struct OCTRXH { };
+    /*! \brief Octests received [47:32].
+     */
+    struct OCTRXH {
+        uint32_t count;
+    };
 
     static_assert(sizeof(OCTRXH) == sizeof(uint32_t));
 
-    struct RXCNT { };
+    /*! \brief Frames received.
+     */
+    struct RXCNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RXCNT) == sizeof(uint32_t));
 
-    struct RXBROADCNT { };
+    /*! \brief Broadcast frames received.
+     */
+    struct RXBROADCNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RXBROADCNT) == sizeof(uint32_t));
 
-    struct RXMULTICNT { };
+    /*! \brief Multicast frames received.
+     */
+    struct RXMULTICNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RXMULTICNT) == sizeof(uint32_t));
 
-    struct RXPAUSECNT { };
+    /*! \brief Pause frames received.
+     */
+    struct RXPAUSECNT {
+        uint32_t count    : 16;
+        uint32_t reserved : 16;
+    };
 
     static_assert(sizeof(RXPAUSECNT) == sizeof(uint32_t));
 
-    struct RX64CNT { };
+    /*! \brief Received frames, 64-byte length.
+     */
+    struct RX64CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RX64CNT) == sizeof(uint32_t));
 
-    struct RX65CNT { };
+    /*! \brief Received frames, 65 to 127 bytes.
+     */
+    struct RX65CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RX65CNT) == sizeof(uint32_t));
 
-    struct RX128CNT { };
+    /*! \brief Received frames, 128 to 255 bytes.
+     */
+    struct RX128CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RX128CNT) == sizeof(uint32_t));
 
-    struct RX256CNT { };
+    /*! \brief Received frames, 256 to 511 bytes.
+     */
+    struct RX256CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RX256CNT) == sizeof(uint32_t));
 
-    struct RX512CNT { };
+    /*! \brief Received frames, 512 to 1023 bytes.
+     */
+    struct RX512CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RX512CNT) == sizeof(uint32_t));
 
-    struct RX1024CNT { };
+    /*! \brief Received frames, 1024 to 1518 bytes.
+     */
+    struct RX1024CNT {
+        uint32_t count;
+    };
 
     static_assert(sizeof(RX1024CNT) == sizeof(uint32_t));
 
-    struct RXUNDRCNT { };
+    /*! \brief Undersize frames received.
+     */
+    struct RXUNDRCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXUNDRCNT) == sizeof(uint32_t));
 
-    struct RXOVRCNT { };
+    /*! \brief Oversize frames received.
+     */
+    struct RXOVRCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXOVRCNT) == sizeof(uint32_t));
 
-    struct RXJABCNT { };
+    /*! \brief Jabbers received.
+     */
+    struct RXJABCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXJABCNT) == sizeof(uint32_t));
 
-    struct RXFCSCNT { };
+    /*! \brief Frame check sequence errors.
+     */
+    struct RXFCSCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXFCSCNT) == sizeof(uint32_t));
 
-    struct RXLENGTHCNT { };
+    /*! \brief Length field frame errors.
+     */
+    struct RXLENGTHCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXLENGTHCNT) == sizeof(uint32_t));
 
-    struct RXSYMBCNT { };
+    /*! \brief Receive symbol errors.
+     */
+    struct RXSYMBCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXSYMBCNT) == sizeof(uint32_t));
 
-    struct RXALIGNCNT { };
+    /*! \brief Alignment errors.
+     */
+    struct RXALIGNCNT {
+        uint32_t count    : 10;
+        uint32_t reserved : 22;
+    };
 
     static_assert(sizeof(RXALIGNCNT) == sizeof(uint32_t));
 
-    struct RXRESERRCNT { };
+    /*! \brief Receive resource errors.
+     */
+    struct RXRESERRCNT {
+        uint32_t count    : 18;
+        uint32_t reserved : 14;
+    };
 
     static_assert(sizeof(RXRESERRCNT) == sizeof(uint32_t));
 
-    struct RXORCNT { };
+    /*! \brief Receive overrun errors.
+     */
+    struct RXORCNT {
+        uint32_t count    : 18;
+        uint32_t reserved : 14;
+    };
 
     static_assert(sizeof(RXORCNT) == sizeof(uint32_t));
 
-    struct RXIPCCNT { };
+    /*! \brief IP header checksum errors.
+     */
+    struct RXIPCCNT {
+        uint32_t count    : 8;
+        uint32_t reserved : 24;
+    };
 
     static_assert(sizeof(RXIPCCNT) == sizeof(uint32_t));
 
-    struct RXTCPCCN { };
+    /*! \brief TCP checksum errors.
+     */
+    struct RXTCPCCNT {
+        uint32_t count    : 8;
+        uint32_t reserved : 24;
+    };
 
-    static_assert(sizeof(RXTCPCCN) == sizeof(uint32_t));
+    static_assert(sizeof(RXTCPCCNT) == sizeof(uint32_t));
 
-    struct RXUDPCCNT { };
+    /*! \brief UDP checksum error.
+     */
+    struct RXUDPCCNT {
+        uint32_t count    : 8;
+        uint32_t reserved : 24;
+    };
 
     static_assert(sizeof(RXUDPCCNT) == sizeof(uint32_t));
 
-    struct DESIGN_CFG2 { };
+    struct DESIGN_CFG2 {
+        uint32_t gem_jumbo_max_length : 16;
+        uint32_t gem_hprot_value      : 4;
+        uint32_t gem_rx_pkt_buffer    : 1;
+        uint32_t gem_tx_pkt_buffer    : 1;
+        uint32_t gem_rx_pbuf_addr     : 4;
+        uint32_t gem_tx_pbuf_addr     : 4;
+        uint32_t reserved             : 2;
+    };
 
     static_assert(sizeof(DESIGN_CFG2) == sizeof(uint32_t));
 
-    struct DESIGN_CFG3 { };
+    /*! \brief Design Configuration 3
+     */
+    struct DESIGN_CFG3 {
+        uint32_t gem_rx_fifo_size       : 16;
+        uint32_t gem_rx_base2_fifo_size : 16;
+    };
 
     static_assert(sizeof(DESIGN_CFG3) == sizeof(uint32_t));
 
-    struct DESIGN_CFG4 { };
+    /*! \brief Design Configuration 4
+     */
+    struct DESIGN_CFG4 {
+        uint32_t gem_tx_fifo_size       : 16;
+        uint32_t gem_tx_base2_fifo_size : 16;
+    };
 
     static_assert(sizeof(DESIGN_CFG4) == sizeof(uint32_t));
 
-    struct DESIGN_CFG5 { };
+    /*! \brief Design Configuration 5
+     */
+    struct DESIGN_CFG5 {
+        uint32_t gem_rx_fifo_cnt_width    : 4;
+        uint32_t gem_tx_fifo_cnt_width    : 4;
+        uint32_t gem_tsu                  : 1;
+        uint32_t gem_phy_ident            : 1;
+        uint32_t gem_dma_bus_width        : 2;
+        uint32_t gem_mdc_clock_div        : 3;
+        uint32_t gem_endian_swap_def      : 2;
+        uint32_t gem_rx_pbuf_size_def     : 2;
+        uint32_t gem_tx_pbuf_size_def     : 1;
+        uint32_t gem_rx_buffer_length_def : 8;
+        uint32_t gem_tsu_clk              : 1;
+        uint32_t reserved                 : 3;
+    };
 
     static_assert(sizeof(DESIGN_CFG5) == sizeof(uint32_t));
 
     struct register_map {
-        device_register<uint32_t, NWCTRL> nwctrl;
-        device_register<uint32_t, NWCFG> nwcfg;
-        device_register<uint32_t, NWSR> nwsr;
+        core::device_register<uint32_t, NWCTRL> nwctrl;
+        core::device_register<uint32_t, NWCFG> nwcfg;
+        core::device_register<uint32_t, NWSR> nwsr;
         uint32_t reserved;
-        device_register<uint32_t, DMACR> dmacr;
-        device_register<uint32_t, TXSR> txsr;
-        device_register<uint32_t, RXQBASE> rxqbase;
-        device_register<uint32_t, TXQBASE> txqbase;
-        device_register<uint32_t, RXSR> rxsr;
-        device_register<uint32_t, ISR> isr;
-        device_register<uint32_t, IER> ier;
-        device_register<uint32_t, IDR> idr;
-        device_register<uint32_t, IMR> imr;
-        device_register<uint32_t, PHYMNTNC> phymntnc;
-        device_register<uint32_t, RXPAUSE> rxpause;
-        device_register<uint32_t, TXPAUSE> txpause;
+        core::device_register<uint32_t, DMACR> dmacr;
+        core::device_register<uint32_t, TXSR> txsr;
+        core::device_register<uint32_t, RXQBASE> rxqbase;
+        core::device_register<uint32_t, TXQBASE> txqbase;
+        core::device_register<uint32_t, RXSR> rxsr;
+        core::device_register<uint32_t, ISR> isr;
+        core::device_register<uint32_t, IER> ier;
+        core::device_register<uint32_t, IDR> idr;
+        core::device_register<uint32_t, IMR> imr;
+        core::device_register<uint32_t, PHYMNTNC> phymntnc;
+        core::device_register<uint32_t, RXPAUSE> rxpause;
+        core::device_register<uint32_t, TXPAUSE> txpause;
         uint32_t reserved_1[16];
-        device_register<uint32_t, HASHL> hashl;
-        device_register<uint32_t, HASHH> hashh;
-        device_register<uint32_t, LADDR1L> laddr1l;
-        device_register<uint32_t, LADDR1H> laddr1h;
-        device_register<uint32_t, LADDR2L> laddr2l;
-        device_register<uint32_t, LADDR2H> laddr2h;
-        device_register<uint32_t, LADDR3L> laddr3l;
-        device_register<uint32_t, LADDR3H> laddr3h;
-        device_register<uint32_t, LADDR4L> laddr4l;
-        device_register<uint32_t, LADDR4H> laddr4h;
-        device_register<uint32_t, MATCH1> match1;
-        device_register<uint32_t, MATCH2> match2;
-        device_register<uint32_t, MATCH3> match3;
-        device_register<uint32_t, MATCH4> match4;
-        device_register<uint32_t, WAKE_ON_LAN> wake_on_lan;
-        device_register<uint32_t, STRETCH> stretch;
-        device_register<uint32_t, STACKED_VLAN> stacked_vlan;
-        device_register<uint32_t, TX_PFC_PAUSE> tx_pfc_pause;
-        device_register<uint32_t, SPEC_ADDR1_MASK_BOT> spec_addr1_mask_bot;
-        device_register<uint32_t, SPEC_ADDR1_MASK_TOP> spec_addr1_mask_top;
+        core::device_register<uint32_t, HASHL> hashl;
+        core::device_register<uint32_t, HASHH> hashh;
+        core::device_register<uint32_t, LADDRL> laddr1l;
+        core::device_register<uint32_t, LADDRH> laddr1h;
+        core::device_register<uint32_t, LADDRL> laddr2l;
+        core::device_register<uint32_t, LADDRH> laddr2h;
+        core::device_register<uint32_t, LADDRL> laddr3l;
+        core::device_register<uint32_t, LADDRH> laddr3h;
+        core::device_register<uint32_t, LADDRL> laddr4l;
+        core::device_register<uint32_t, LADDRH> laddr4h;
+        core::device_register<uint32_t, MATCH> match1;
+        core::device_register<uint32_t, MATCH> match2;
+        core::device_register<uint32_t, MATCH> match3;
+        core::device_register<uint32_t, MATCH> match4;
+        core::device_register<uint32_t, WAKE_ON_LAN> wake_on_lan;
+        core::device_register<uint32_t, STRETCH> stretch;
+        core::device_register<uint32_t, STACKED_VLAN> stacked_vlan;
+        core::device_register<uint32_t, TX_PFC_PAUSE> tx_pfc_pause;
+        core::device_register<uint32_t, SPEC_ADDR1_MASK_BOT> spec_addr1_mask_bot;
+        core::device_register<uint32_t, SPEC_ADDR1_MASK_TOP> spec_addr1_mask_top;
         uint32_t reserved_2[11];
-        device_register<uint32_t, MODULE_ID> module_id;
-        device_register<uint32_t, OCTTXL> octtxl;
-        device_register<uint32_t, OCTTXH> octtxh;
-        device_register<uint32_t, TXCNT> txcnt;
-        device_register<uint32_t, TXBCCNT> txbccnt;
-        device_register<uint32_t, TXMCCNT> txmccnt;
-        device_register<uint32_t, TXPAUSECNT> txpausecnt;
-        device_register<uint32_t, TX64CNT> tx64cnt;
-        device_register<uint32_t, TX65CNT> tx65cnt;
-        device_register<uint32_t, TX128CNT> tx128cnt;
-        device_register<uint32_t, TX256CNT> tx256cnt;
-        device_register<uint32_t, TX512CNT> tx512nt;
-        device_register<uint32_t, TX1024CNT> tx1024cnt;
+        core::device_register<uint32_t, MODULE_ID> module_id;
+        core::device_register<uint32_t, OCTTXL> octtxl;
+        core::device_register<uint32_t, OCTTXH> octtxh;
+        core::device_register<uint32_t, TXCNT> txcnt;
+        core::device_register<uint32_t, TXBCCNT> txbccnt;
+        core::device_register<uint32_t, TXMCCNT> txmccnt;
+        core::device_register<uint32_t, TXPAUSECNT> txpausecnt;
+        core::device_register<uint32_t, TX64CNT> tx64cnt;
+        core::device_register<uint32_t, TX65CNT> tx65cnt;
+        core::device_register<uint32_t, TX128CNT> tx128cnt;
+        core::device_register<uint32_t, TX256CNT> tx256cnt;
+        core::device_register<uint32_t, TX512CNT> tx512nt;
+        core::device_register<uint32_t, TX1024CNT> tx1024cnt;
         uint32_t reserved_3;
-        device_register<uint32_t, TXURUNCNT> txuruncnt;
-        device_register<uint32_t, SNGLCOLL> snglcoll;
-        device_register<uint32_t, MULTICOLL> multicoll;
-        device_register<uint32_t, EXCESSCOLCNT> excesscollcnt;
-        device_register<uint32_t, LATECOLLCNT> latecollcnt;
-        device_register<uint32_t, TXDEFERCNT> txdefercnt;
-        device_register<uint32_t, TXCSENSECNT> txcsensecnt;
-        device_register<uint32_t, OCTRXL> octrxl;
-        device_register<uint32_t, OCTRXH> octrxh;
-        device_register<uint32_t, RXCNT> rxcnt;
-        device_register<uint32_t, RXBROADCNT> rxbroadcnt;
-        device_register<uint32_t, RXMULTICNT> rxmulticnt;
-        device_register<uint32_t, RXPAUSECNT> rxpausecnt;
-        device_register<uint32_t, RX64CNT> rx64cnt;
-        device_register<uint32_t, RX65CNT> rx65cnt;
-        device_register<uint32_t, RX128CNT> rx128cnt;
-        device_register<uint32_t, RX256CNT> rx256cnt;
-        device_register<uint32_t, RX512CNT> rx512cnt;
-        device_register<uint32_t, RX1024CNT> rx1024cnt;
+        core::device_register<uint32_t, TXURUNCNT> txuruncnt;
+        core::device_register<uint32_t, SNGLCOLL> snglcoll;
+        core::device_register<uint32_t, MULTICOLL> multicoll;
+        core::device_register<uint32_t, EXCESSCOLLCNT> excesscollcnt;
+        core::device_register<uint32_t, LATECOLLCNT> latecollcnt;
+        core::device_register<uint32_t, TXDEFERCNT> txdefercnt;
+        core::device_register<uint32_t, TXCSENSECNT> txcsensecnt;
+        core::device_register<uint32_t, OCTRXL> octrxl;
+        core::device_register<uint32_t, OCTRXH> octrxh;
+        core::device_register<uint32_t, RXCNT> rxcnt;
+        core::device_register<uint32_t, RXBROADCNT> rxbroadcnt;
+        core::device_register<uint32_t, RXMULTICNT> rxmulticnt;
+        core::device_register<uint32_t, RXPAUSECNT> rxpausecnt;
+        core::device_register<uint32_t, RX64CNT> rx64cnt;
+        core::device_register<uint32_t, RX65CNT> rx65cnt;
+        core::device_register<uint32_t, RX128CNT> rx128cnt;
+        core::device_register<uint32_t, RX256CNT> rx256cnt;
+        core::device_register<uint32_t, RX512CNT> rx512cnt;
+        core::device_register<uint32_t, RX1024CNT> rx1024cnt;
         uint32_t reserved_4;
-        device_register<uint32_t, RXUNDRCNT> rxundrcnt;
-        device_register<uint32_t, RXOVRCNT> rxovrcnt;
-        device_register<uint32_t, RXJABCNT> rxjabcnt;
-        device_register<uint32_t, RXFCSCNT> rxfcscnt;
-        device_register<uint32_t, RXLENGTH> rxlengthcnt;
-        device_register<uint32_t, RXSYMBCNT> rxsymbcnt;
-        device_register<uint32_t, RXALIGNCNT> rxaligncnt;
-        device_register<uint32_t, RXRESERRCNT> rxreserrcnt;
-        device_register<uint32_t, RXORCNT> rxorcnt;
-        device_register<uint32_t, RXIPCCNT> rxipccnt;
-        device_register<uint32_t, RXTCPCCN> rxtcpccn;
-        device_register<uint32_t, RXUDPCCN> rxudpccn;
-        uint32_t reserved[52];
-        device_register<uint32_t, DESIGN_CFG2> design_cfg2;
-        device_register<uint32_t, DESIGN_CFG3> design_cfg3;
-        device_register<uint32_t, DESIGN_CFG4> design_cfg4;
-        device_register<uint32_t, DESIGN_CFG5> design_cfg5;
+        core::device_register<uint32_t, RXUNDRCNT> rxundrcnt;
+        core::device_register<uint32_t, RXOVRCNT> rxovrcnt;
+        core::device_register<uint32_t, RXJABCNT> rxjabcnt;
+        core::device_register<uint32_t, RXFCSCNT> rxfcscnt;
+        core::device_register<uint32_t, RXLENGTHCNT> rxlengthcnt;
+        core::device_register<uint32_t, RXSYMBCNT> rxsymbcnt;
+        core::device_register<uint32_t, RXALIGNCNT> rxaligncnt;
+        core::device_register<uint32_t, RXRESERRCNT> rxreserrcnt;
+        core::device_register<uint32_t, RXORCNT> rxorcnt;
+        core::device_register<uint32_t, RXIPCCNT> rxipccnt;
+        core::device_register<uint32_t, RXTCPCCNT> rxtcpccnt;
+        core::device_register<uint32_t, RXUDPCCNT> rxudpccnt;
+        uint32_t reserved_5[52];
+        core::device_register<uint32_t, DESIGN_CFG2> design_cfg2;
+        core::device_register<uint32_t, DESIGN_CFG3> design_cfg3;
+        core::device_register<uint32_t, DESIGN_CFG4> design_cfg4;
+        core::device_register<uint32_t, DESIGN_CFG5> design_cfg5;
     };
 
 #pragma pack(pop)
 
+    struct settings {
+        uint32_t cpu_1x_clock_speed;
+        core::mac_address device_mac;
+    };
+
     explicit cadence_gem(register_map* map);
+
     auto get_map() -> register_map*;
+
+    auto initialize(const settings& s) -> bool;
+
+    auto write(std::span<std::byte> data) -> std::ptrdiff_t override;
+    auto read(std::span<std::byte> buffer) -> std::ptrdiff_t override;
 private:
+    //! Max MDIO interface clock frequency
+    static constexpr uint32_t MAX_MDC_CLOCKF_FREQ_MHZ = 2'500'000U;
+
+    auto init_controller() -> void;
+    auto configure_controller(const settings& s) -> bool;
+    auto clear_status_registers() -> void;
+    auto disable_interrupts() -> void;
+    auto find_optimal_mdc_divisor(uint32_t cpu_1x_clock) -> uint32_t;
+
+    struct register_map* map_;
 };
 
 }    // namespace drivers

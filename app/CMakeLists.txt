@@ -19,11 +19,13 @@ target_link_options(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE
     $<BUILD_INTERFACE:${BSP_INCLUDE_PATH}>)
 
+add_vitis_cxx_system_includes(${PROJECT_NAME})
+
 target_include_directories(${PROJECT_NAME} PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>/src)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    ${PROJECT_NAMESPACE}::system
+    ${PROJECT_NAMESPACE}::core
     ${PROJECT_NAMESPACE}::drivers
     ${PROJECT_NAMESPACE}::freertos_config
     freertos_kernel)

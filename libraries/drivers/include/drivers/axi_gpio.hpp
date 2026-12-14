@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include <sys/register.hpp>
+#include <core/register.hpp>
 
 namespace drivers {
 
@@ -48,15 +48,15 @@ public:
     static_assert(sizeof(IP_ISR) == sizeof(uint32_t));
 
     struct register_map {
-        device_register<uint32_t, GPIO_DATA> gpio_data;
-        device_register<uint32_t, GPIO_TRI> gpio_tri;
-        device_register<uint32_t, GPIO_DATA> gpio2_data;
-        device_register<uint32_t, GPIO_TRI> gpio2_tri;
+        core::device_register<uint32_t, GPIO_DATA> gpio_data;
+        core::device_register<uint32_t, GPIO_TRI> gpio_tri;
+        core::device_register<uint32_t, GPIO_DATA> gpio2_data;
+        core::device_register<uint32_t, GPIO_TRI> gpio2_tri;
         uint32_t reserved[67];
-        device_register<uint32_t, GIER> gier;
-        device_register<uint32_t, IP_ISR> ip_sr;
+        core::device_register<uint32_t, GIER> gier;
+        core::device_register<uint32_t, IP_ISR> ip_sr;
         uint32_t reserved_2;
-        device_register<uint32_t, IP_IER> ip_ier;
+        core::device_register<uint32_t, IP_IER> ip_ier;
     };
 
 #pragma pack(pop)

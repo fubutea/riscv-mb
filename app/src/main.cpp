@@ -1,7 +1,7 @@
 #include <array>
 #include <cstdint>
 
-#include <sys/log.hpp>
+#include <core/log.hpp>
 
 #include <drivers/axi_gpio.hpp>
 #include <drivers/uart.hpp>
@@ -37,11 +37,11 @@ int main() {
         drivers::uart_driver::settings {.uart_ref_clock = XPAR_MICROBLAZE_RISCV_TIMEBASE_FREQUENCY,
                                         .baudrate       = drivers::uart_driver::B115200});
     gpio_drv.get_map()->gpio_tri.write(0UL);
-    sys::sysout.set_io_device(uart_drv);
+    core::sysout.set_io_device(uart_drv);
 
     std::array<uint32_t, 4U> led_periods {0x0000'00fa, 0x0001'00fa, 0x0002'00fa, 0x0003'00fa};
 
-    sys::sysout.log("[MAIN]: Create task test_func_1.\n");
+    core::sysout.log("[MAIN]: Create task test_func_1.\n");
     xTaskCreate(test_func,
                 "test_func_1",
                 configMINIMAL_STACK_SIZE * 2U,
@@ -49,7 +49,7 @@ int main() {
                 tskIDLE_PRIORITY + 1,
                 NULL);
 
-    sys::sysout.log("[MAIN]: Create task test_func_2.\n");
+    core::sysout.log("[MAIN]: Create task test_func_2.\n");
     xTaskCreate(test_func,
                 "test_func_2",
                 configMINIMAL_STACK_SIZE * 2U,
@@ -57,7 +57,7 @@ int main() {
                 tskIDLE_PRIORITY + 1,
                 NULL);
 
-    sys::sysout.log("[MAIN]: Create task test_func_3.\n");
+    core::sysout.log("[MAIN]: Create task test_func_3.\n");
     xTaskCreate(test_func,
                 "test_func_3",
                 configMINIMAL_STACK_SIZE * 2U,
@@ -65,7 +65,7 @@ int main() {
                 tskIDLE_PRIORITY + 1,
                 NULL);
 
-    sys::sysout.log("[MAIN]: Create task test_func_4.\n");
+    core::sysout.log("[MAIN]: Create task test_func_4.\n");
     xTaskCreate(test_func,
                 "test_func_4",
                 configMINIMAL_STACK_SIZE * 2U,
@@ -73,10 +73,10 @@ int main() {
                 tskIDLE_PRIORITY + 1,
                 NULL);
 
-    sys::sysout.log("[MAIN]: Task start scheduler.\n");
+    core::sysout.log("[MAIN]: Task start scheduler.\n");
     vTaskStartScheduler();
 
-    sys::sysout.log("You should not be here. Insufficient Heap for FREERTOS.\n");
+    core::sysout.log("You should not be here. Insufficient Heap for FREERTOS.\n");
 }
 
 static void test_func(void* data) {
@@ -90,6 +90,7 @@ static void test_func(void* data) {
         uint32_t led_bit  = (reg & led_mask) >> led;
         reg              &= ~led_mask;
         reg              |= ((~led_bit) & 0x1) << led;
+        core::sysout.log("LED%u: period: %u\n", led, period);
 
         gpio_drv.get_map()->gpio_data.write(reg);
         vTaskDelay(delay);

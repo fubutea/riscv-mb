@@ -1,12 +1,10 @@
 #ifndef DRIVERS_AXI_TIMER_HPP
 #define DRIVERS_AXI_TIMER_HPP
 
-#include <concepts>
-#include <limits>
-#include <stdint.h>
+#include <cstdint>
 
-#include <sys/irq.hpp>
-#include <sys/register.hpp>
+#include <core/irq.hpp>
+#include <core/register.hpp>
 
 namespace drivers {
 
@@ -58,14 +56,14 @@ public:
     };
 
     struct register_map {
-        device_register<uint32_t, TCSR0> tcsr0;    //! Timer 0 control and status register
-        device_register<uint32_t, TLR> tlr0;       //! Timer 0 load register
-        device_register<uint32_t, TCR> tcr0;       //! Timer 0 counter register
-        uint64_t res_0;                            //! Reserved
-        device_register<uint32_t, TCSR1> tcsr1;    //! Timer 1 control and status register
-        device_register<uint32_t, TLR> tlr1;       //! Timer 1 load register
-        device_register<uint32_t, TCR> tcr1;       //! Timer 1 counter register
-        uint32_t res_1;                            //! Reserved
+        core::device_register<uint32_t, TCSR0> tcsr0;    //! Timer 0 control and status register
+        core::device_register<uint32_t, TLR> tlr0;       //! Timer 0 load register
+        core::device_register<uint32_t, TCR> tcr0;       //! Timer 0 counter register
+        uint64_t res_0;                                  //! Reserved
+        core::device_register<uint32_t, TCSR1> tcsr1;    //! Timer 1 control and status register
+        core::device_register<uint32_t, TLR> tlr1;       //! Timer 1 load register
+        core::device_register<uint32_t, TCR> tcr1;       //! Timer 1 counter register
+        uint32_t res_1;                                  //! Reserved
     };
 
 #pragma pack(pop)
@@ -77,7 +75,7 @@ public:
 
     explicit axi_timer(register_map* const map);
 
-    static auto isr(int, void*) -> sys::irq_return;
+    static auto isr(int, void*) -> core::irq_return;
 
     auto get_map() -> register_map*;
 

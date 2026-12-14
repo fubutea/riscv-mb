@@ -1,4 +1,3 @@
-#include <array>
 #include <cstddef>
 #include <span>
 
@@ -12,12 +11,12 @@
 #define NANOPRINTF_USE_WRITEBACK_FORMAT_SPECIFIERS   (0)
 #include <nanoprintf.h>
 
-#include "sys/io_operations.hpp"
-#include "sys/log.hpp"
+#include "core/io_operations.hpp"
+#include "core/log.hpp"
 
-namespace sys {
+namespace core {
 auto dev_null::write(std::span<std::byte> data) -> std::ptrdiff_t {
-    return data.size();
+    return static_cast<std::ptrdiff_t>(data.size());
 }
 
 auto dev_null::read([[maybe_unused]] std::span<std::byte> buffer) -> std::ptrdiff_t {
@@ -40,4 +39,4 @@ auto logger::putc(int c, void* ctx) -> void {
 
 logger sysout {nulldevice};
 
-}    // namespace sys
+}    // namespace core

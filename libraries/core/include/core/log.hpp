@@ -1,11 +1,12 @@
-#ifndef SYSTEM_LOG_HPP
-#define SYSTEM_LOG_HPP
+#ifndef CORE_LOG_HPP
+#define CORE_LOG_HPP
 
+#include <cstddef>
 #include <nanoprintf.h>
 
-#include "sys/io_operations.hpp"
+#include "core/io_operations.hpp"
 
-namespace sys {
+namespace core {
 
 class dev_null final : public io_operations {
 public:
@@ -31,8 +32,8 @@ extern logger sysout;
 
 template<class... Args>
 auto logger::log(const char* fmt, Args... args) -> void {
-    npf_pprintf(&sys::logger::putc, this, fmt, args...);
+    npf_pprintf(&core::logger::putc, this, fmt, args...);
 }
 
-}    // namespace sys
+}    // namespace core
 #endif

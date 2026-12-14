@@ -3,15 +3,15 @@
 #include "drivers/axi_timer.hpp"
 
 namespace drivers {
-auto axi_timer::isr(const int irq_id, void* ctx) -> sys::irq_return {
+auto axi_timer::isr(const int irq_id, void* ctx) -> core::irq_return {
     if(ctx == nullptr) {
-        return sys::irq_return::IRQ_NONE;
+        return core::irq_return::IRQ_NONE;
     }
 
     auto* driver = reinterpret_cast<axi_timer*>(ctx);
 
     if(irq_id != driver->settings_.irq_id_t0) {
-        return sys::irq_return::IRQ_NONE;
+        return core::irq_return::IRQ_NONE;
     }
 
     driver->acknowledge_interrupt();
@@ -21,7 +21,7 @@ auto axi_timer::isr(const int irq_id, void* ctx) -> sys::irq_return {
     }
 
     driver->overflows = driver->overflows + 1;
-    return sys::irq_return::IRQ_HANDLED;
+    return core::irq_return::IRQ_HANDLED;
 }
 
 axi_timer::axi_timer(register_map* const map) : map_(map) { }

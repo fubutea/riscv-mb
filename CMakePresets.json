@@ -60,7 +60,8 @@
             "cacheVariables": {
                 "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/x64-test/compile_commands.json",
                 "CMAKE_BUILD_TYPE": "debug",
-                "MTL_WITH_TESTS": "ON"
+                "MTL_WITH_TESTS": "ON",
+                "CORE_WITH_TESTS": "ON"
             }
         }
     ],

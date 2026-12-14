@@ -140,7 +140,7 @@ IncludeCategories:
     Priority: -6
   - Regex: ^((<|")(mtl)\/)
     Priority: -5
-  - Regex: ^((<|")(sys)\/)
+  - Regex: ^((<|")(core)\/)
     Priority: -4
   - Regex: ^((<|")(drivers)\/)
     Priority: -3

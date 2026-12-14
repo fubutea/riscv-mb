@@ -5,12 +5,12 @@
 #include <cstdint>
 #include <span>
 
-#include <sys/io_operations.hpp>
-#include <sys/register.hpp>
+#include <core/io_operations.hpp>
+#include <core/register.hpp>
 
 namespace drivers {
 
-class uart_driver final : public sys::io_operations {
+class uart_driver final : public core::io_operations {
 public:
     enum baudrates : uint32_t {
         B600    = 600,
@@ -189,22 +189,22 @@ public:
     };
 
     struct register_map {
-        device_register<uint32_t, XUARTPS_CR> control;
-        device_register<uint32_t, XUARTPS_MR> mode;
-        device_register<uint32_t, XUARTPS_IER> interrupt_enable;
-        device_register<uint32_t, XUARTPS_IDR> interrupt_disable;
-        device_register<uint32_t, XUARTPS_IMR> interrupt_mask;
-        device_register<uint32_t, XUARTPS_ISR> channel_interrupt_status;
-        device_register<uint32_t, XUARTPS_BAUDGEN> baudrate_generator;
-        device_register<uint32_t, XUARTPS_RXTOUT> receiver_timeout;
-        device_register<uint32_t, XUARTPS_RXWM> receiver_fifo_trigger_level;
-        device_register<uint32_t, XUARTPS_MODEMCR> modem_control;
-        device_register<uint32_t, XUARTPS_MODEMSR> modem_status;
-        device_register<uint32_t, XUARTPS_SR> channel_status;
-        device_register<uint32_t, XUARTPS_FIFO> transmit_and_receive_fifo;
-        device_register<uint32_t, XUARTPS_BAUDRATE_DIV> baudrate_divider;
-        device_register<uint32_t, XUARTPS_FLOW_DELAY> flow_control_delay;
-        device_register<uint32_t, XUARTPS_FIFO_TRIGGER_LVL> transmitter_fifo_trigger_level;
+        core::device_register<uint32_t, XUARTPS_CR> control;
+        core::device_register<uint32_t, XUARTPS_MR> mode;
+        core::device_register<uint32_t, XUARTPS_IER> interrupt_enable;
+        core::device_register<uint32_t, XUARTPS_IDR> interrupt_disable;
+        core::device_register<uint32_t, XUARTPS_IMR> interrupt_mask;
+        core::device_register<uint32_t, XUARTPS_ISR> channel_interrupt_status;
+        core::device_register<uint32_t, XUARTPS_BAUDGEN> baudrate_generator;
+        core::device_register<uint32_t, XUARTPS_RXTOUT> receiver_timeout;
+        core::device_register<uint32_t, XUARTPS_RXWM> receiver_fifo_trigger_level;
+        core::device_register<uint32_t, XUARTPS_MODEMCR> modem_control;
+        core::device_register<uint32_t, XUARTPS_MODEMSR> modem_status;
+        core::device_register<uint32_t, XUARTPS_SR> channel_status;
+        core::device_register<uint32_t, XUARTPS_FIFO> transmit_and_receive_fifo;
+        core::device_register<uint32_t, XUARTPS_BAUDRATE_DIV> baudrate_divider;
+        core::device_register<uint32_t, XUARTPS_FLOW_DELAY> flow_control_delay;
+        core::device_register<uint32_t, XUARTPS_FIFO_TRIGGER_LVL> transmitter_fifo_trigger_level;
     };
 
     struct clock_divisor_settings {

@@ -1,11 +1,11 @@
-#ifndef DRIVERS_REGISTER_HPP
-#define DRIVERS_REGISTER_HPP
+#ifndef CORE_REGISTER_HPP
+#define CORE_REGISTER_HPP
 
 #include <bit>
 #include <concepts>
 #include <type_traits>
 
-namespace drivers {
+namespace core {
 namespace concepts {
 
 template<class T>
@@ -42,6 +42,6 @@ private:
     T value_;
 };
 
-}    // namespace drivers
+}    // namespace core
 
-#endif /* DRIVERS_REGISTER_HPP */
+#endif

@@ -1,8 +1,9 @@
 #include <atomic>
 #include <cstdint>
+#include <limits>
 
-#include <sys/irq.hpp>
-#include <sys/log.hpp>
+#include <core/irq.hpp>
+#include <core/log.hpp>
 
 #include <drivers/axi_intc.hpp>
 #include <drivers/axi_timer.hpp>
@@ -34,7 +35,7 @@ void vApplicationMallocFailedHook(void) {
                      : /* input operands*/
                      : /*clobbered register*/
     );
-    sys::sysout.log(
+    core::sysout.log(
         "HOOK: Malloc failed. \n\tMIE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n", mie, mepc, mstatus);
 }
 
@@ -70,7 +71,8 @@ void freertos_risc_v_application_exception_handler() {
                      : /* input operands*/
                      : /*clobbered register*/
     );
-    sys::sysout.log("EXCEPTION:\n\tMIE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n", mie, mepc, mstatus);
+    core::sysout.log(
+        "EXCEPTION:\n\tMIE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n", mie, mepc, mstatus);
 }
 
 void freertos_risc_v_application_interrupt_handler() {
@@ -84,7 +86,7 @@ void freertos_risc_v_application_interrupt_handler() {
                      : /* input operands*/
                      : /*clobbered register*/
     );
-    [[maybe_unused]] const sys::irq_return irq_handled = interrupt_controller.isr();
+    [[maybe_unused]] const core::irq_return irq_handled = interrupt_controller.isr();
     if(was_systick_int) {
         if(xTaskIncrementTick()) {
             was_systick_int = 0;

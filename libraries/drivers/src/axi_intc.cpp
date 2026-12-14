@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <limits>
 
-#include <sys/irq.hpp>
+#include <core/irq.hpp>
 
 #include "drivers/axi_intc.hpp"
 
@@ -36,7 +36,7 @@ auto axi_intc::hardware_interrupt_enable() -> int {
     return 0;
 }
 
-auto axi_intc::register_isr(size_t irq_id, sys::interrupt_service_routine isr_func, void* ctx)
+auto axi_intc::register_isr(size_t irq_id, core::interrupt_service_routine isr_func, void* ctx)
     -> int {
     if(isr_func == nullptr) {
         return -1;
@@ -58,10 +58,11 @@ auto axi_intc::register_isr(size_t irq_id, sys::interrupt_service_routine isr_fu
     return 0;
 }
 
-auto axi_intc::isr() -> sys::irq_return {
-    auto irq_status       = sys::irq_return::IRQ_NONE;
+auto axi_intc::isr() -> core::irq_return {
+    auto irq_status       = core::irq_return::IRQ_NONE;
     const uint32_t status = get_map()->int_status.read();
-    for(size_t i = 0; i < max_interrupt_ids_ && (irq_status != sys::irq_return::IRQ_HANDLED); ++i) {
+    for(size_t i = 0; i < max_interrupt_ids_ && (irq_status != core::irq_return::IRQ_HANDLED);
+        ++i) {
         if(status & (1 << i)) {
             auto it = std::ranges::find_if(irq_handlers_,
                                            [i](const isr_pair p) { return p.irq_id == i; });

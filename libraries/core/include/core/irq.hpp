@@ -1,7 +1,7 @@
-#ifndef SYS_IRQ_HPP
-#define SYS_IRQ_HPP
+#ifndef CORE_IRQ_HPP
+#define CORE_IRQ_HPP
 
-namespace sys {
+namespace core {
 
 enum class irq_return {
     IRQ_NONE,      //!< Interrupt was not from this device or was not handled.
@@ -10,6 +10,6 @@ enum class irq_return {
 
 using interrupt_service_routine = irq_return (*)(int, void*);
 
-}    // namespace sys
+}    // namespace core
 
-#endif /*SYS_IRQ_HPP*/
+#endif

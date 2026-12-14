@@ -5,8 +5,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include <sys/irq.hpp>
-#include <sys/register.hpp>
+#include <core/irq.hpp>
+#include <core/register.hpp>
 
 namespace drivers {
 
@@ -274,16 +274,16 @@ public:
     };
 
     struct register_map {
-        device_register<uint32_t, ISR> int_status;
-        device_register<uint32_t, IPR> int_pending;
-        device_register<uint32_t, IER> int_enable;
-        device_register<uint32_t, IAR> int_acknowledge;
-        device_register<uint32_t, SIE> set_int_enables;
-        device_register<uint32_t, CIE> clear_int_enables;
-        device_register<uint32_t, IVR> int_vector;
-        device_register<uint32_t, MER> master_enable;
-        device_register<uint32_t, IMR> int_mode;
-        device_register<uint32_t, ILR> int_level;
+        core::device_register<uint32_t, ISR> int_status;
+        core::device_register<uint32_t, IPR> int_pending;
+        core::device_register<uint32_t, IER> int_enable;
+        core::device_register<uint32_t, IAR> int_acknowledge;
+        core::device_register<uint32_t, SIE> set_int_enables;
+        core::device_register<uint32_t, CIE> clear_int_enables;
+        core::device_register<uint32_t, IVR> int_vector;
+        core::device_register<uint32_t, MER> master_enable;
+        core::device_register<uint32_t, IMR> int_mode;
+        core::device_register<uint32_t, ILR> int_level;
     };
 
 #pragma pack(pop)
@@ -295,13 +295,13 @@ public:
     auto master_enable() -> int;
     auto hardware_interrupt_enable() -> int;
 
-    auto register_isr(size_t irq_id, sys::interrupt_service_routine isr_func, void* ctx) -> int;
+    auto register_isr(size_t irq_id, core::interrupt_service_routine isr_func, void* ctx) -> int;
 
-    auto isr() -> sys::irq_return;
+    auto isr() -> core::irq_return;
 private:
     struct isr_pair {
         size_t irq_id;
-        sys::interrupt_service_routine isr;
+        core::interrupt_service_routine isr;
         void* ctx;
     };
 
