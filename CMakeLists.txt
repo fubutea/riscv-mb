@@ -28,11 +28,9 @@ if(${ARCHITECTURE} STREQUAL "x64")
         add_subdirectory(dependencies/doctest)
     endif()
     add_subdirectory(libraries/core)
-    add_subdirectory(libraries/mtl)
 else()
     add_subdirectory(libraries/freertos_config)
     add_subdirectory(dependencies/freertos SYSTEM)
-    add_subdirectory(libraries/mtl)
     add_subdirectory(libraries/drivers)
     add_subdirectory(libraries/core)
     add_subdirectory(app)
@@ -47,4 +45,4 @@ add_custom_target(compile_commands_symlink ALL
     COMMAND ln -snf ${CMAKE_COMPILE_COMMANDS} "${CMAKE_CURRENT_SOURCE_DIR}/compile_commands.json"
     COMMENT "Creating symlink to ${CMAKE_COMPILE_COMMANDS}")
 
-add_dependencies(compile_commands_symlink mtl)
+add_dependencies(compile_commands_symlink core)

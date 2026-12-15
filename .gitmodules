@@ -10,3 +10,6 @@
 [submodule "dependencies/doctest"]
 	path = dependencies/doctest
 	url = https://github.com/doctest/doctest.git
+[submodule "dependencies/fakeit"]
+	path = dependencies/fakeit
+	url = https://github.com/eranpeer/FakeIt.git

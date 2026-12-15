@@ -1,6 +1,0 @@
-#ifndef MTL_PRIVATE_CHRONO_DURATION_HPP
-#define MTL_PRIVATE_CHRONO_DURATION_HPP
-
-namespace mtl::chrono { }
-
-#endif    // MTL_PRIVATE_CHRONO_DURATION_HPP
