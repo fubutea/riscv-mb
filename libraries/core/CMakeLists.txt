@@ -18,7 +18,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_link_libraries(${PROJECT_NAME} PUBLIC nanoprintf)
 
-if(${SYSTEM_WITH_TESTS})
+if(${CORE_WITH_TESTS})
     enable_testing()
     add_subdirectory(tests)
 endif()

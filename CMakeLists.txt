@@ -23,9 +23,10 @@ target_include_directories(nanoprintf SYSTEM INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/dependencies/nanoprintf>)
 
 if(${ARCHITECTURE} STREQUAL "x64")
-    if(${MTL_WITH_TESTS} OR ${CORE_WITH_TESTS})
+    if(${CORE_WITH_TESTS})
         enable_testing()
         add_subdirectory(dependencies/doctest)
+        add_subdirectory(dependencies/fakeit)
     endif()
     add_subdirectory(libraries/core)
 else()

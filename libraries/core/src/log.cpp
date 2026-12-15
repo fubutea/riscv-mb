@@ -11,6 +11,7 @@
 #define NANOPRINTF_USE_WRITEBACK_FORMAT_SPECIFIERS   (0)
 #include <nanoprintf.h>
 
+#include "core/chrono.hpp"
 #include "core/io_operations.hpp"
 #include "core/log.hpp"
 

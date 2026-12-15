@@ -2,14 +2,20 @@ project(tests_libcore)
 
 set(SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/duration.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ipv4_address.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/mac_address.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/mac_address.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/stopwatch.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/system_clock.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/time_point.cpp"
+)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
     ${PROJECT_NAMESPACE}::core
-    doctest)
+    doctest
+    FakeIt::FakeIt-doctest)
 
 target_compile_options(${PROJECT_NAME} PUBLIC
     $<$<COMPILE_LANGUAGE:CXX>:${COMMON_CXX_WARNINGS} ${COMMON_CXX_FLAGS}>

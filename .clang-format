@@ -136,6 +136,8 @@ IfMacros:
   - KJ_IF_MAYBE
 IncludeBlocks: Regroup
 IncludeCategories:
+  - Regex: ^((<|")(fakeit\.hpp)(>|"))$
+    Priority: -2
   - Regex: <[[:alnum:]_.]+>
     Priority: -6
   - Regex: ^((<|")(mtl)\/)

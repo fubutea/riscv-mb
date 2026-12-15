@@ -18,6 +18,9 @@ auto cadence_gem::initialize(const settings& s) -> bool {
     if(!configure_controller(s)) {
         return false;
     }
+
+    configure_phy();
+
     return false;
 }
 
@@ -96,6 +99,12 @@ auto cadence_gem::configure_controller(const settings& s) -> bool {
     nwctrl.tx_enable              = 0b1;
     map_->nwctrl.write_bits(nwctrl);
 
+    return true;
+}
+
+auto cadence_gem::configure_phy() -> bool {
+    // wait for idle
+    while(map_->nwsr.read_bits().phy_mgmt_idle != 1) { }
     return true;
 }
 

@@ -715,6 +715,7 @@ private:
 
     auto init_controller() -> void;
     auto configure_controller(const settings& s) -> bool;
+    auto configure_phy() -> bool;
     auto clear_status_registers() -> void;
     auto disable_interrupts() -> void;
     auto find_optimal_mdc_divisor(uint32_t cpu_1x_clock) -> uint32_t;
