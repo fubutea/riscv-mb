@@ -1,5 +1,7 @@
 #include <cstdint>
 
+#include <core/chrono.hpp>
+
 #include "drivers/axi_timer.hpp"
 
 namespace drivers {
@@ -30,8 +32,24 @@ auto axi_timer::get_map() -> register_map* {
     return map_;
 }
 
-auto axi_timer::get_ticks() -> uint64_t {
-    return (overflows * settings_.load_value_t0) + get_map()->tcr0.read();
+auto axi_timer::get_map() const -> const register_map* {
+    return map_;
+}
+
+auto axi_timer::get_ticks() const -> uint64_t {
+    uint32_t ovf {};
+    uint32_t tcr {};
+
+    do {
+        ovf = overflows;
+        tcr = get_map()->tcr0.read();
+    } while(ovf != overflows);
+
+    const uint64_t load = static_cast<uint64_t>(settings_.load_value_t0);
+    const uint64_t elapsed =
+        (static_cast<uint64_t>(tcr) <= load) ? (load - static_cast<uint64_t>(tcr)) : 0ULL;
+
+    return (static_cast<uint64_t>(ovf) * load) + elapsed;
 }
 
 auto axi_timer::init(const settings& s) -> void {
@@ -59,6 +77,10 @@ auto axi_timer::init(const settings& s) -> void {
     t0.UDT0  = 1;
     t0.ARHT0 = 1;
     map_->tcsr0.write_bits(t0);
+}
+
+auto axi_timer::now() const noexcept -> core::nanoseconds {
+    return settings_.clock_period * static_cast<int64_t>(get_ticks());
 }
 
 auto axi_timer::acknowledge_interrupt() -> void {

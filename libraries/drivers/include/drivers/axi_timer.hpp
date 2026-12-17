@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include <core/chrono.hpp>
 #include <core/irq.hpp>
 #include <core/register.hpp>
 
@@ -10,7 +11,7 @@ namespace drivers {
 
 using axi_timer_tick_cb = int32_t (*)();
 
-class axi_timer final {
+class axi_timer final : public core::time_source {
 public:
     enum class timer { t0, t1 };
 
@@ -61,8 +62,9 @@ public:
 #pragma pack(pop)
 
     struct settings {
-        uint32_t load_value_t0;
-        int irq_id_t0;
+        uint32_t load_value_t0;            //! The value to load the timer with.
+        core::nanoseconds clock_period;    //! The period of one increment of the timer.
+        int irq_id_t0;                     // T The timer's interrupt ID.
     };
 
     explicit axi_timer(register_map* const map);
@@ -71,18 +73,22 @@ public:
 
     auto get_map() -> register_map*;
 
-    auto get_ticks() -> uint64_t;
+    auto get_map() const -> const register_map*;
+
+    auto get_ticks() const -> uint64_t;
 
     auto init(const settings& s) -> void;
+
+    auto now() const noexcept -> core::nanoseconds override;
 
     auto register_cb(axi_timer_tick_cb cb) -> void;
 private:
     auto acknowledge_interrupt() -> void;
 
-    register_map* const map_    = {};
-    axi_timer_tick_cb cb_       = {};
-    settings settings_          = {};
-    volatile uint32_t overflows = {};
+    register_map* const map_            = {};
+    settings settings_                  = {};
+    axi_timer_tick_cb cb_               = {};
+    mutable volatile uint32_t overflows = {};
 };
 
 }    // namespace drivers

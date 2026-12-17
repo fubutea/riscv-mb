@@ -12,7 +12,7 @@ template<class Clock = system_clock>
 class stopwatch {
 public:
     using clock_type = Clock;
-    using duration   = Clock::duration;
+    using duration   = typename Clock::duration;
     using time_point = typename Clock::time_point;
 
     //! The default constructor.
@@ -41,8 +41,12 @@ public:
      */
     auto stop() -> void {
         if(running_) {
-            accumulated_ += duration_cast<duration>(Clock::now() - start_point_);
-            running_      = false;
+            const auto current  = clock_type::now();
+            const auto delta    = (current >= start_point_)
+                                      ? duration_cast<duration>(current - start_point_)
+                                      : duration::zero();
+            accumulated_       += delta;
+            running_            = false;
         }
     }
 
@@ -82,7 +86,11 @@ public:
      */
     [[nodiscard]] auto elapsed() const -> duration {
         if(running_) {
-            return accumulated_ + duration_cast<duration>(Clock::now() - start_point_);
+            const auto current = clock_type::now();
+            const auto delta   = (current >= start_point_)
+                                     ? duration_cast<duration>(current - start_point_)
+                                     : duration::zero();
+            return accumulated_ + delta;
         }
         return accumulated_;
     }
