@@ -11,19 +11,19 @@
 #define configCPU_CLOCK_HZ (50000000)
 #define configTICK_RATE_HZ (1000)
 #define configMAX_PRIORITIES (7)
-#define configMINIMAL_STACK_SIZE ( (unsigned short) 128)
+#define configMINIMAL_STACK_SIZE ( (unsigned short) 256)
 #define configMAX_TASK_NAME_LEN  (16)
 #define configUSE_16_BIT_TICKS (0)
 #define configIDLE_SHOULD_YIELD (0)
 #define configUSE_TASK_NOTIFICATIONS (1)
-#define configTASK_NOTIFICATION_ARRAY_ENTRIES (3)
+#define configTASK_NOTIFICATION_ARRAY_ENTRIES (16)
 #define configUSE_MUTEXES (1)
-#define configUSE_RECURSIVE_MUTEXES (1)
+#define configUSE_RECURSIVE_MUTEXES (0)
 #define configUSE_COUNTING_SEMAPHORES (1)
 #define configUSE_ALTERNATIVE_API (0)
-#define configCHECK_FOR_STACK_OVERFLOW (0)
+#define configCHECK_FOR_STACK_OVERFLOW (1)
 #define configQUEUE_REGISTRY_SIZE (8)
-#define configUSE_QUEUE_SETS (1)
+#define configUSE_QUEUE_SETS (0)
 #define configUSE_TIME_SLICING (0)
 #define configUSE_NEWLIB_REENTRANT (0)
 #define configENABLE_BACKWARD_COMPATIBILITY (0)
@@ -31,14 +31,14 @@
 
 /* Hook related definitions. */
 #define configUSE_IDLE_HOOK (0)
-#define configUSE_MALLOC_FAILED_HOOK (1) // requires that void vApplicationMallocFailedHook( void ) is implemented
+#define configUSE_MALLOC_FAILED_HOOK (0) // requires that void vApplicationMallocFailedHook( void ) is implemented
 #define configUSE_DAEMON_TASK_STARTUP_HOOK (0)
 #define configUSE_TICK_HOOK (0)
 
 /* Memory allocation related definitions.  */
-#define configSUPPORT_STATIC_ALLOCATION (0)
-#define configSUPPORT_DYNAMIC_ALLOCATION (1)
-#define configTOTAL_HEAP_SIZE (0x2000)
+#define configSUPPORT_STATIC_ALLOCATION (1)
+#define configSUPPORT_DYNAMIC_ALLOCATION (0)
+#define configTOTAL_HEAP_SIZE (0)
 
 /* Run time and task stats gathering related definitions. */
 #define configGENERATE_RUN_TIME_STATS (0)
@@ -64,11 +64,6 @@
 
 /* Set the following configUSE_* constants to 1 to include the named feature in
  * the build, or 0 to exclude the named feature from the build. */
-#define configUSE_TASK_NOTIFICATIONS           1
-#define configUSE_MUTEXES                      1
-#define configUSE_RECURSIVE_MUTEXES            1
-#define configUSE_COUNTING_SEMAPHORES          1
-#define configUSE_QUEUE_SETS                   0
 #define configUSE_APPLICATION_TASK_TAG         0
 
 /* USE_POSIX_ERRNO enables the task global FreeRTOS_errno variable which will

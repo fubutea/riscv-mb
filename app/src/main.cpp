@@ -9,16 +9,20 @@
 #include <drivers/axi_timer.hpp>
 #include <drivers/uart.hpp>
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 #include <FreeRTOS.h>
+#include <FreeRTOSConfig.h>
 #include <task.h>
 #include <xparameters.h>
-
-#ifdef __cplusplus
 }
-#endif
+
+static constexpr uint32_t STACK_DEPTH = configMINIMAL_STACK_SIZE * 2U;
+using stack_space                     = std::array<StackType_t, STACK_DEPTH>;
+static constexpr uint32_t TASK_COUNT  = 2U;
+static std::array<StaticTask_t, TASK_COUNT> task_storage {};
+static std::array<stack_space, TASK_COUNT> stack_storage {};
+
+static std::array<uint32_t, 4U> LED_PERIODS {0x0000'00fa, 0x0001'00fa, 0x0002'00fa, 0x0003'00fa};
 
 extern drivers::axi_timer axi_tmr;
 
@@ -45,39 +49,28 @@ auto main() -> void {
     gpio_drv.get_map()->gpio_tri.write(0UL);
     core::sysout.set_io_device(uart_drv);
 
-    std::array<uint32_t, 4U> led_periods {0x0000'00fa, 0x0001'00fa, 0x0002'00fa, 0x0003'00fa};
+    core::sysout.log("[MAIN]: Creating tasks.\n");
+    TaskHandle_t handle = xTaskCreateStatic(test_func,
+                                            "test_func0",
+                                            STACK_DEPTH,
+                                            &LED_PERIODS[0],
+                                            tskIDLE_PRIORITY + 1,
+                                            stack_storage[0].data(),
+                                            &task_storage[0]);
+    if(handle == nullptr) {
+        core::sysout.log("Failed to create task 1\n");
+    }
 
-    core::sysout.log("[MAIN]: Create task test_func_1.\n");
-    xTaskCreate(test_func,
-                "test_func_1",
-                configMINIMAL_STACK_SIZE * 2U,
-                &led_periods[0],
-                tskIDLE_PRIORITY + 1,
-                NULL);
-
-    core::sysout.log("[MAIN]: Create task test_func_2.\n");
-    xTaskCreate(test_func,
-                "test_func_2",
-                configMINIMAL_STACK_SIZE * 2U,
-                &led_periods[1],
-                tskIDLE_PRIORITY + 1,
-                NULL);
-
-    core::sysout.log("[MAIN]: Create task test_func_3.\n");
-    xTaskCreate(test_func,
-                "test_func_3",
-                configMINIMAL_STACK_SIZE * 2U,
-                &led_periods[2],
-                tskIDLE_PRIORITY + 1,
-                NULL);
-
-    core::sysout.log("[MAIN]: Create task test_func_4.\n");
-    xTaskCreate(test_func,
-                "test_func_4",
-                configMINIMAL_STACK_SIZE * 2U,
-                &led_periods[3],
-                tskIDLE_PRIORITY + 1,
-                NULL);
+    handle = xTaskCreateStatic(test_func,
+                               "test_func1",
+                               STACK_DEPTH,
+                               &LED_PERIODS[1],
+                               tskIDLE_PRIORITY + 1,
+                               stack_storage[1].data(),
+                               &task_storage[1]);
+    if(handle == nullptr) {
+        core::sysout.log("Failed to create task 1\n");
+    }
 
     core::sysout.log("[MAIN]: Task start scheduler.\n");
     vTaskStartScheduler();

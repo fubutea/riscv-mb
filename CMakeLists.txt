@@ -15,7 +15,6 @@ set(BSP_INCLUDE_PATH
 set(PROJECT_NAMESPACE "3sm")
 set(FREERTOS_PORT "GCC_RISC_V_GENERIC" CACHE STRING "" FORCE)
 set(FREERTOS_RISCV_EXTENSION "RISCV_no_extensions" CACHE STRING "" FORCE)
-set(FREERTOS_HEAP "1" CACHE STRING "" FORCE)
 
 add_library(nanoprintf INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/nanoprintf/nanoprintf.h)
@@ -32,6 +31,7 @@ if(${ARCHITECTURE} STREQUAL "x64")
 else()
     add_subdirectory(libraries/freertos_config)
     add_subdirectory(dependencies/freertos SYSTEM)
+    #    add_subdirectory(libraries/osal)
     add_subdirectory(libraries/drivers)
     add_subdirectory(libraries/core)
     add_subdirectory(app)
