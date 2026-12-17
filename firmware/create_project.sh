@@ -6,5 +6,6 @@ if [ ! -v XILINX_VITIS ]; then
 fi
 
 set -e
+
 vivado -mode batch -nojournal -log build.log -source build_project.tcl
 vitis -s create_platform.py

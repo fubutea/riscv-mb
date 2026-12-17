@@ -8,8 +8,8 @@ proc get_script_dir {} {
 }
 
 set cwd [ get_script_dir ]
-set project_tcl "${cwd}/create_project.tcl"
 
+set project_tcl "${cwd}/create_project.tcl"
 source "${project_tcl}"
 
 # run synthesis
