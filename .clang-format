@@ -140,7 +140,7 @@ IncludeCategories:
     Priority: -2
   - Regex: <[[:alnum:]_.]+>
     Priority: -6
-  - Regex: ^((<|")(mtl)\/)
+  - Regex: ^((<|")(osal)\/)
     Priority: -5
   - Regex: ^((<|")(core)\/)
     Priority: -4

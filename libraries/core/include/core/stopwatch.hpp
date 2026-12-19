@@ -1,14 +1,14 @@
 #ifndef CORE_STOPWATCH_HPP
 #define CORE_STOPWATCH_HPP
 
-#include "core/chrono.hpp"
+#include "osal/chrono.hpp"
 
 namespace core {
 
 /*! \brief Stopwatch class to measure time intervals.
  *  \tparam Clock   The clock class to use
  */
-template<class Clock = system_clock>
+template<class Clock = osal::system_clock>
 class stopwatch {
 public:
     using clock_type = Clock;

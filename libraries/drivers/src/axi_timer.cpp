@@ -1,6 +1,6 @@
 #include <cstdint>
 
-#include <core/chrono.hpp>
+#include <osal/chrono.hpp>
 
 #include "drivers/axi_timer.hpp"
 
@@ -79,7 +79,7 @@ auto axi_timer::init(const settings& s) -> void {
     map_->tcsr0.write_bits(t0);
 }
 
-auto axi_timer::now() const noexcept -> core::nanoseconds {
+auto axi_timer::now() const noexcept -> osal::nanoseconds {
     return settings_.clock_period * static_cast<int64_t>(get_ticks());
 }
 

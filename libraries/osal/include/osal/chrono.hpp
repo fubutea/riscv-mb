@@ -1,14 +1,19 @@
-#ifndef CORE_CHRONO_HPP
-#define CORE_CHRONO_HPP
+#ifndef OSAL_CHRONO_HPP
+#define OSAL_CHRONO_HPP
 
 #include <compare>
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <numeric>
 #include <ratio>
 #include <type_traits>
 
-namespace core {
+extern "C" {
+#include <FreeRTOS.h>
+}
+
+namespace osal {
 template<class T>
 struct is_ratio : std::false_type { };
 
@@ -16,7 +21,7 @@ template<intmax_t Num, intmax_t Den>
 struct is_ratio<std::ratio<Num, Den>> : std::true_type { };
 
 template<class T>
-concept DurationRatio = is_ratio<T>::value;
+concept duration_ratio = is_ratio<T>::value;
 
 template<class T>
 struct treat_as_floating_point : std::is_floating_point<T> { };
@@ -42,7 +47,7 @@ struct duration_values {
         return std::numeric_limits<Rep>::max();
     }
 };
-template<class Rep, DurationRatio Period = std::ratio<1>>
+template<class Rep, duration_ratio Period = std::ratio<1>>
 class duration;
 
 template<class T>
@@ -51,21 +56,21 @@ struct is_duration : std::false_type { };
 template<class Rep, class Period>
 struct is_duration<duration<Rep, Period>> : std::true_type { };
 
-}    // namespace core
+}    // namespace osal
 
 namespace std {
-template<class Rep1, core::DurationRatio Period1, class Rep2, core::DurationRatio Period2>
+template<class Rep1, osal::duration_ratio Period1, class Rep2, osal::duration_ratio Period2>
 requires requires { typename std::common_type_t<Rep1, Rep2>; }
-struct common_type<core::duration<Rep1, Period1>, core::duration<Rep2, Period2>> {
-    using type = core::duration<
+struct common_type<osal::duration<Rep1, Period1>, osal::duration<Rep2, Period2>> {
+    using type = osal::duration<
         std::common_type_t<Rep1, Rep2>,
         std::ratio<std::gcd(Period1::num, Period2::num), std::lcm(Period1::den, Period2::den)>>;
 };
 
 }    // namespace std
 
-namespace core {
-template<class ToDuration, class Rep, DurationRatio Period>
+namespace osal {
+template<class ToDuration, class Rep, duration_ratio Period>
 requires is_duration<ToDuration>::value
 constexpr auto duration_cast(const duration<Rep, Period>& d) -> ToDuration {
     if constexpr(std::is_same_v<ToDuration, duration<Rep, Period>>) {
@@ -91,7 +96,7 @@ constexpr auto duration_cast(const duration<Rep, Period>& d) -> ToDuration {
     }
 }
 
-template<class Rep, DurationRatio Period>
+template<class Rep, duration_ratio Period>
 class duration {
 public:
     using rep    = Rep;
@@ -194,9 +199,9 @@ private:
     rep ticks_ {};
 };
 
-using nanoseconds  = duration<int64_t, core::nano>;
-using microseconds = duration<int64_t, core::micro>;
-using milliseconds = duration<int64_t, core::milli>;
+using nanoseconds  = duration<int64_t, osal::nano>;
+using microseconds = duration<int64_t, osal::micro>;
+using milliseconds = duration<int64_t, osal::milli>;
 using seconds      = duration<int64_t>;
 
 template<class Rep1, class Period1, class Rep2, class Period2>
@@ -260,14 +265,14 @@ constexpr auto operator%(const duration<Rep1, Period1>& lhs, const duration<Rep2
     return cd(cd(lhs).count() % cd(rhs).count());
 }
 
-template<class Rep1, DurationRatio Period1, class Rep2, DurationRatio Period2>
+template<class Rep1, duration_ratio Period1, class Rep2, duration_ratio Period2>
 constexpr auto operator==(const duration<Rep1, Period1>& lhs, const duration<Rep2, Period2>& rhs)
     -> bool {
     using cd = std::common_type_t<duration<Rep1, Period1>, duration<Rep2, Period2>>;
     return cd(lhs).count() == cd(rhs).count();
 }
 
-template<class Rep1, DurationRatio Period1, class Rep2, DurationRatio Period2>
+template<class Rep1, duration_ratio Period1, class Rep2, duration_ratio Period2>
 requires std::three_way_comparable<std::common_type_t<Rep1, Rep2>>
 constexpr auto operator<=>(const duration<Rep1, Period1>& lhs, const duration<Rep2, Period2>& rhs) {
     using CT = std::common_type_t<duration<Rep1, Period1>, duration<Rep2, Period2>>;
@@ -311,17 +316,17 @@ constexpr auto operator""_s(long double secs) -> duration<long double> {
 
 template<class Clock, class Duration = typename Clock::duration>
 class time_point;
-}    // namespace core
+}    // namespace osal
 
 namespace std {
 template<class Clock, class Duration1, class Duration2>
-struct common_type<core::time_point<Clock, Duration1>, core::time_point<Clock, Duration2>> {
-    using type = core::time_point<Clock, ::std::common_type_t<Duration1, Duration2>>;
+struct common_type<osal::time_point<Clock, Duration1>, osal::time_point<Clock, Duration2>> {
+    using type = osal::time_point<Clock, ::std::common_type_t<Duration1, Duration2>>;
 };
 
 }    // namespace std
 
-namespace core {
+namespace osal {
 
 template<class Clock, class Duration>
 class time_point {
@@ -441,9 +446,9 @@ public:
     using duration   = nanoseconds;
     using rep        = duration::rep;
     using period     = duration::period;
-    using time_point = ::core::time_point<system_clock, duration>;
+    using time_point = ::osal::time_point<system_clock, duration>;
 
-    static constexpr bool is_steady = false;
+    static constexpr bool is_steady = true;
 
     static auto now() noexcept -> time_point {
         if(ts_) {
@@ -464,11 +469,50 @@ private:
     inline static time_source* ts_;
 };
 
+template<class>
+struct is_clock : std::false_type { };
+
+template<class T>
+requires requires {
+    typename T::rep;
+    typename T::period;
+    typename T::duration;
+    typename T::time_point;
+    T::is_steady;
+    requires std::same_as<decltype(T::is_steady), bool>;
+    { T::now() } -> std::same_as<time_point<T>>;
+}
+struct is_clock<T> : std::true_type { };
+
+template<class T>
+constexpr bool is_clock_v = is_clock<T>::value;
+
 template<class Duration>
 using sys_time = time_point<system_clock, Duration>;
 
 using sys_seconds = sys_time<seconds>;
 
-}    // namespace core
+template<class Rep, class Period>
+auto duration_to_ticks(const osal::duration<Rep, Period>& dur) noexcept -> TickType_t {
+    static_assert(configTICK_RATE_HZ > 0);
+    constexpr uint64_t ns_per_tick = osal::nano::den / configTICK_RATE_HZ;
+
+    if(dur < osal::duration<Rep, Period>::zero()) {
+        return 0;
+    }
+    const auto ns = duration_cast<osal::nanoseconds>(dur);
+    if(ns.count() <= 0) {
+        return 0;
+    }
+    const auto ns_u64        = static_cast<uint64_t>(ns.count());
+    const uint64_t raw_ticks = (ns_u64 - 1ULL) / ns_per_tick + 1ULL;
+    // portMAX_DELAY means blocking indefinitely.
+    constexpr uint64_t max_ticks = static_cast<uint64_t>(portMAX_DELAY) - 1ULL;
+    if(raw_ticks > max_ticks) {
+        return static_cast<TickType_t>(max_ticks);
+    }
+    return static_cast<TickType_t>(raw_ticks);
+}
+}    // namespace osal
 
 #endif

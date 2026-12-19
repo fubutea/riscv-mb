@@ -1,7 +1,8 @@
 #include <array>
 #include <cstdint>
 
-#include <core/chrono.hpp>
+#include <osal/chrono.hpp>
+
 #include <core/log.hpp>
 #include <core/stopwatch.hpp>
 
@@ -42,7 +43,7 @@ static void test_func(void*);
 #endif
 
 auto main() -> void {
-    core::system_clock::set_time_source(axi_tmr);
+    osal::system_clock::set_time_source(axi_tmr);
     uart_drv.init(
         drivers::uart_driver::settings {.uart_ref_clock = XPAR_MICROBLAZE_RISCV_TIMEBASE_FREQUENCY,
                                         .baudrate       = drivers::uart_driver::B115200});
@@ -85,6 +86,7 @@ static void test_func(void* data) {
     const TickType_t delay  = period / portTICK_PERIOD_MS;
 
     core::stopwatch sw {};
+
     for(;;) {
         sw.start();
         uint32_t reg      = gpio_drv.get_map()->gpio_data.read();
@@ -94,11 +96,11 @@ static void test_func(void* data) {
 
         gpio_drv.get_map()->gpio_data.write(reg);
         vTaskDelay(delay);
-        core::nanoseconds dur = sw.lap();
+        osal::nanoseconds dur = sw.lap();
         core::sysout.log(
             "[%lld ns / %lld ms]: LED%u: %lld ns\n",
-            core::system_clock::now().time_since_epoch().count(),
-            core::duration_cast<core::milliseconds>(core::system_clock::now().time_since_epoch())
+            osal::system_clock::now().time_since_epoch().count(),
+            osal::duration_cast<osal::milliseconds>(osal::system_clock::now().time_since_epoch())
                 .count(),
             led,
             dur.count());

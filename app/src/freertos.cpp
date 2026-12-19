@@ -3,7 +3,8 @@
 #include <limits>
 #include <source_location>
 
-#include "core/chrono.hpp"
+#include <osal/chrono.hpp>
+
 #include <core/irq.hpp>
 #include <core/log.hpp>
 
@@ -68,7 +69,7 @@ extern "C" {
 void vPortSetupTimerInterrupt(void) {
     const drivers::axi_timer::settings s {
         .load_value_t0 = configCPU_CLOCK_HZ / configTICK_RATE_HZ,
-        .clock_period  = core::nanoseconds(core::nano::den / configCPU_CLOCK_HZ),
+        .clock_period  = osal::nanoseconds(osal::nano::den / configCPU_CLOCK_HZ),
         .irq_id_t0     = 0x0,
     };
     axi_tmr.register_cb(systick_callback);

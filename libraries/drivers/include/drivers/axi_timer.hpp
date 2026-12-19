@@ -3,7 +3,8 @@
 
 #include <cstdint>
 
-#include <core/chrono.hpp>
+#include <osal/chrono.hpp>
+
 #include <core/irq.hpp>
 #include <core/register.hpp>
 
@@ -11,7 +12,7 @@ namespace drivers {
 
 using axi_timer_tick_cb = int32_t (*)();
 
-class axi_timer final : public core::time_source {
+class axi_timer final : public osal::time_source {
 public:
     enum class timer { t0, t1 };
 
@@ -63,7 +64,7 @@ public:
 
     struct settings {
         uint32_t load_value_t0;            //! The value to load the timer with.
-        core::nanoseconds clock_period;    //! The period of one increment of the timer.
+        osal::nanoseconds clock_period;    //! The period of one increment of the timer.
         int irq_id_t0;                     // T The timer's interrupt ID.
     };
 
@@ -79,7 +80,7 @@ public:
 
     auto init(const settings& s) -> void;
 
-    auto now() const noexcept -> core::nanoseconds override;
+    auto now() const noexcept -> osal::nanoseconds override;
 
     auto register_cb(axi_timer_tick_cb cb) -> void;
 private:

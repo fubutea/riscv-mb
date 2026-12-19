@@ -4,7 +4,8 @@ set(SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_gpio.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_intc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_timer.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/cadence_gem.cpp"
+    #"${CMAKE_CURRENT_SOURCE_DIR}/src/axi_uart16550.cpp"
+    # "${CMAKE_CURRENT_SOURCE_DIR}/src/cadence_gem.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/uart.cpp")
 
 add_library(${PROJECT_NAME} ${SOURCES})
@@ -20,4 +21,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    ${PROJECT_NAMESPACE}::core)
+    ${PROJECT_NAMESPACE}::osal
+    ${PROJECT_NAMESPACE}::core
+    freertos_kernel)
+

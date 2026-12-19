@@ -10,9 +10,11 @@ namespace core {
 
 class dev_null final : public io_operations {
 public:
-    auto write(std::span<std::byte> data) -> std::ptrdiff_t override;
+    auto write(std::span<std::byte> data, osal::nanoseconds timeout = osal::nanoseconds::zero())
+        -> core::io_operations::io_result override;
 
-    auto read(std::span<std::byte> buffer) -> std::ptrdiff_t override;
+    auto read(std::span<std::byte> buffer, osal::nanoseconds timeout = osal::nanoseconds::zero())
+        -> core::io_operations::io_result override;
 };
 
 class logger {

@@ -1,6 +1,11 @@
 #include <cstddef>
 #include <span>
 
+#include <osal/chrono.hpp>
+
+#include "core/io_operations.hpp"
+#include "core/log.hpp"
+
 #define NANOPRINTF_IMPLEMENTATION
 #define NANOPRINTF_USE_LARGE_FORMAT_SPECIFIERS       (1)
 #define NANOPRINTF_USE_FIELD_WIDTH_FORMAT_SPECIFIERS (1)
@@ -11,17 +16,19 @@
 #define NANOPRINTF_USE_WRITEBACK_FORMAT_SPECIFIERS   (0)
 #include <nanoprintf.h>
 
-#include "core/chrono.hpp"
-#include "core/io_operations.hpp"
-#include "core/log.hpp"
-
 namespace core {
-auto dev_null::write(std::span<std::byte> data) -> std::ptrdiff_t {
-    return static_cast<std::ptrdiff_t>(data.size());
+
+auto dev_null::write(std::span<std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
+    -> core::io_operations::io_result {
+
+    return core::io_operations::io_result {.status            = core::io_operations::io_status::ok,
+                                           .bytes_transferred = data.size()};
 }
 
-auto dev_null::read([[maybe_unused]] std::span<std::byte> buffer) -> std::ptrdiff_t {
-    return 0;
+auto dev_null::read([[maybe_unused]] std::span<std::byte> buffer,
+                    [[maybe_unused]] osal::nanoseconds timeout) -> core::io_operations::io_result {
+    return core::io_operations::io_result {.status            = io_operations::io_status::ok,
+                                           .bytes_transferred = 0U};
 }
 
 static dev_null nulldevice {};

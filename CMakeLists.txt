@@ -31,7 +31,7 @@ if(${ARCHITECTURE} STREQUAL "x64")
 else()
     add_subdirectory(libraries/freertos_config)
     add_subdirectory(dependencies/freertos SYSTEM)
-    #    add_subdirectory(libraries/osal)
+    add_subdirectory(libraries/osal)
     add_subdirectory(libraries/drivers)
     add_subdirectory(libraries/core)
     add_subdirectory(app)
@@ -43,7 +43,8 @@ endif()
 
 add_custom_target(compile_commands_symlink ALL
     COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}
-    COMMAND ln -snf ${CMAKE_COMPILE_COMMANDS} "${CMAKE_CURRENT_SOURCE_DIR}/compile_commands.json"
+    COMMAND ln -snf ${CMAKE_COMPILE_COMMANDS}
+        "${CMAKE_CURRENT_SOURCE_DIR}/compile_commands.json"
     COMMENT "Creating symlink to ${CMAKE_COMPILE_COMMANDS}")
 
 add_dependencies(compile_commands_symlink core)

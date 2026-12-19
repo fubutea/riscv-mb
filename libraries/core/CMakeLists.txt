@@ -16,7 +16,9 @@ endif()
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
-target_link_libraries(${PROJECT_NAME} PUBLIC nanoprintf)
+target_link_libraries(${PROJECT_NAME} PUBLIC
+    ${PROJECT_NAMESPACE}::osal
+    nanoprintf)
 
 if(${CORE_WITH_TESTS})
     enable_testing()
