@@ -10,6 +10,7 @@
             "hidden": true,
             "generator": "Ninja",
             "toolchainFile": "${sourceDir}/cmake/toolchain_riscv.cmake",
+            "binaryDir": "/tmp/build/${presetName}/",
             "cacheVariables": {
                 "ARCHITECTURE": "RISC-V",
                 "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY",
@@ -22,6 +23,7 @@
             "hidden": true,
             "generator": "Ninja",
             "toolchainFile": "${sourceDir}/cmake/toolchain_x64.cmake",
+            "binaryDir": "/tmp/build/${presetName}/",
             "cacheVariables": {
                 "ARCHITECTURE": "x64",
                 "CMAKE_TRY_COMPILE_TARGET_TYPE": "STATIC_LIBRARY",
@@ -34,9 +36,7 @@
             "displayName": "riscv-debug",
             "description": "riscv-debug executable",
             "inherits": "riscv-base",
-            "binaryDir": "${sourceDir}/build/riscv-debug/",
             "cacheVariables": {
-                "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/riscv-debug/compile_commands.json",
                 "CMAKE_BUILD_TYPE": "debug"
             }
         },
@@ -45,9 +45,7 @@
             "displayName": "riscv-release",
             "description": "riscv-release executable",
             "inherits": "riscv-base",
-            "binaryDir": "${sourceDir}/build/riscv-release/",
             "cacheVariables": {
-                "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/riscv-release/compile_commands.json",
                 "CMAKE_BUILD_TYPE": "MinSizeRel"
             }
         },
@@ -56,9 +54,7 @@
             "displayName": "x64-test",
             "description": "x64-test executable",
             "inherits": "x64-base",
-            "binaryDir": "${sourceDir}/build/x64-test/",
             "cacheVariables": {
-                "CMAKE_COMPILE_COMMANDS": "${sourceDir}/build/x64-test/compile_commands.json",
                 "CMAKE_BUILD_TYPE": "debug",
                 "CORE_WITH_TESTS": "ON"
             }
