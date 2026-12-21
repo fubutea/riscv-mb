@@ -1,5 +1,11 @@
 #include "osal/mutex.hpp"
 
+#if PLATFORM_ARCH == ARCH_RISCV
+extern "C" {
+#include <FreeRTOS.h>
+#include <queue.h>
+}
+
 namespace osal {
 mutex::mutex() noexcept {
     handle_ = xSemaphoreCreateMutexStatic(&storage_);
@@ -34,3 +40,5 @@ auto mutex::try_lock() noexcept -> bool {
     return xSemaphoreTake(handle_, 0) == pdPASS;
 }
 }    // namespace osal
+
+#endif

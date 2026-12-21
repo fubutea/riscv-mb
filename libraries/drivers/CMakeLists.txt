@@ -4,7 +4,7 @@ set(SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_gpio.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_intc.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_timer.cpp"
-    #"${CMAKE_CURRENT_SOURCE_DIR}/src/axi_uart16550.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/axi_uart16550.cpp"
     # "${CMAKE_CURRENT_SOURCE_DIR}/src/cadence_gem.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/uart.cpp")
 

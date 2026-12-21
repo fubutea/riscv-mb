@@ -9,9 +9,14 @@
 #include <ratio>
 #include <type_traits>
 
+#include "osal/architecture.hpp"
+
+#if PLATFORM_ARCH == ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 }
+
+#endif
 
 namespace osal {
 template<class T>
@@ -493,7 +498,8 @@ using sys_time = time_point<system_clock, Duration>;
 using sys_seconds = sys_time<seconds>;
 
 template<class Rep, class Period>
-auto duration_to_ticks(const osal::duration<Rep, Period>& dur) noexcept -> TickType_t {
+auto duration_to_ticks(const osal::duration<Rep, Period>& dur) noexcept -> uint64_t {
+#if PLATFORM_ARCH == ARCH_RISCV
     static_assert(configTICK_RATE_HZ > 0);
     constexpr uint64_t ns_per_tick = osal::nano::den / configTICK_RATE_HZ;
 
@@ -509,9 +515,14 @@ auto duration_to_ticks(const osal::duration<Rep, Period>& dur) noexcept -> TickT
     // portMAX_DELAY means blocking indefinitely.
     constexpr uint64_t max_ticks = static_cast<uint64_t>(portMAX_DELAY) - 1ULL;
     if(raw_ticks > max_ticks) {
-        return static_cast<TickType_t>(max_ticks);
+        return max_ticks;
     }
     return static_cast<TickType_t>(raw_ticks);
+#elif PLATFORM_ARCH == ARCH_X64
+    return static_cast<uint64_t>(dur.count());
+#else
+#error "Invalid platform."
+#endif
 }
 }    // namespace osal
 

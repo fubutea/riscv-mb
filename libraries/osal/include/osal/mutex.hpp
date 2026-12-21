@@ -3,14 +3,20 @@
 
 #include <ratio>
 
-#include <osal/chrono.hpp>
+#include "osal/chrono.hpp"
 
+#if PLATFORM_ARCH == ARCH_X64
+#include <mutex>
+#elif PLATFORM_ARCH == ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 #include <semphr.h>
 }
+#endif
 
 namespace osal {
+#if PLATFORM_ARCH == ARCH_RISCV
+
 template<class T>
 concept basic_lockable = requires(T t) {
     t.lock();
@@ -117,6 +123,14 @@ public:
 private:
     T& m_;
 };
+
+#elif PLATFORM_ARCH == ARCH_X64
+using mutex       = std::mutex;
+using timed_mutex = std::timed_mutex;
+
+template<class T>
+using lock_guard = std::lock_guard<T>;
+#endif
 
 }    // namespace osal
 #endif

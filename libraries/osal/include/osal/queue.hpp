@@ -4,14 +4,19 @@
 #include <cstddef>
 #include <type_traits>
 
+#include "osal/architecture.hpp"
 #include "osal/chrono.hpp"
 
+#if PLATFORM_ARCH == ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 #include <queue.h>
 }
+#endif
 
 namespace osal {
+
+#if PLATFORM_ARCH == ARCH_RISCV
 template<class T, size_t N>
 requires std::is_trivially_copyable_v<T>
 class queue {
@@ -152,5 +157,8 @@ private:
     StaticQueue_t queue_ {};
     QueueHandle_t handle_ {nullptr};
 };
+
+#endif    // ARCH_RISCV
+
 }    // namespace osal
 #endif

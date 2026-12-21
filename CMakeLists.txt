@@ -28,6 +28,7 @@ if(${ARCHITECTURE} STREQUAL "x64")
         add_subdirectory(dependencies/fakeit)
     endif()
     add_subdirectory(libraries/core)
+    add_subdirectory(libraries/osal)
 else()
     add_subdirectory(libraries/freertos_config)
     add_subdirectory(dependencies/freertos SYSTEM)
@@ -41,10 +42,10 @@ else()
     $<$<COMPILE_LANGUAGE:C>:${COMMON_C_WARNINGS} ${COMMON_C_FLAGS}>)
 endif()
 
+message(STATUS "BINARY DIR: ${CMAKE_BINARY_DIR}")
 add_custom_target(compile_commands_symlink ALL
-    COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}
-    COMMAND ln -snf ${CMAKE_COMPILE_COMMANDS}
+    COMMAND ln -snf ${CMAKE_BINARY_DIR}/compile_commands.json
         "${CMAKE_CURRENT_SOURCE_DIR}/compile_commands.json"
-    COMMENT "Creating symlink to ${CMAKE_COMPILE_COMMANDS}")
+    COMMENT "Creating symlink to ${CMAKE_BINARY_DIR}/compile_commands.json")
 
 add_dependencies(compile_commands_symlink core)
