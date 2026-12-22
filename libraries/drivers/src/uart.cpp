@@ -101,7 +101,7 @@ auto uart_driver::init(const settings& s) -> void {
 }
 
 auto uart_driver::write(std::span<const std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
-    -> core::io_operations::io_result {
+    -> osal::io_operations::io_result {
     for(const std::byte b: data) {
         while(1) {
             const XUARTPS_SR channel_status = map_->channel_status.read_bits();
@@ -112,12 +112,12 @@ auto uart_driver::write(std::span<const std::byte> data, [[maybe_unused]] osal::
         map_->transmit_and_receive_fifo.write_bits(
             XUARTPS_FIFO {.FIFO = static_cast<unsigned char>(b), .RES = 0});
     }
-    return core::io_operations::io_result {.status            = osal::error_code::ok,
+    return osal::io_operations::io_result {.status            = osal::error_code::ok,
                                            .bytes_transferred = data.size()};
 }
 
 auto uart_driver::read(std::span<std::byte> buffer, [[maybe_unused]] osal::nanoseconds timeout)
-    -> core::io_operations::io_result {
+    -> osal::io_operations::io_result {
     for(auto it = buffer.begin(); it != buffer.end(); ++it) {
         const XUARTPS_SR channel_status = map_->channel_status.read_bits();
         if(!channel_status.RXEMPTY) {
@@ -125,7 +125,7 @@ auto uart_driver::read(std::span<std::byte> buffer, [[maybe_unused]] osal::nanos
             *it               = std::byte {static_cast<char>(fifo.FIFO)};
         }
     }
-    return core::io_operations::io_result {.status            = osal::error_code::ok,
+    return osal::io_operations::io_result {.status            = osal::error_code::ok,
                                            .bytes_transferred = buffer.size()};
 }
 }    // namespace drivers

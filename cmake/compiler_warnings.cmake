@@ -1,4 +1,5 @@
-set(COMMON_C_WARNINGS
+if(${ARCHITECTURE} STREQUAL "RISC-V")
+    set(COMMON_C_WARNINGS
     "-Wall"
     "-Wextra"
     "-Wnull-dereference"
@@ -12,7 +13,7 @@ set(COMMON_C_WARNINGS
     "-Wdate-time"
 )
 
-set(COMMON_CXX_WARNINGS
+    set(COMMON_CXX_WARNINGS
     "-Wall"
     "-Wextra"
     "-Wunused-const-variable=2"
@@ -28,3 +29,32 @@ set(COMMON_CXX_WARNINGS
     "-Wundef"
     "-Wdate-time"
 )
+elseif(${ARCHITECTURE} STREQUAL "x64")
+    set(COMMON_C_WARNINGS
+    "-Wall"
+    "-Wextra"
+    "-Wnull-dereference"
+    "-Wuninitialized"
+    "-Wconversion"
+    "-Wshadow"
+    "-Wpointer-arith"
+    "-Wundef"
+    "-Wdate-time"
+)
+
+    set(COMMON_CXX_WARNINGS
+    "-Wall"
+    "-Wextra"
+    "-Wunused-const-variable"
+    "-Wnull-dereference"
+    "-Wconversion"
+    "-Wuninitialized"
+    "-Wzero-as-null-pointer-constant"
+    "-Wshadow"
+    "-Wpointer-arith"
+    "-Wundef"
+    "-Wdate-time"
+)
+else()
+    message(FATAL_ERROR "Invalid architecture")
+endif()

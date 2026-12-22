@@ -5,13 +5,12 @@
 #include <source_location>
 
 #include <osal/chrono.hpp>
+#include <osal/irq.hpp>
+#include <osal/log.hpp>
 
-#include <core/irq.hpp>
-#include <core/log.hpp>
-
-#include "drivers/axi_uart16550.hpp"
 #include <drivers/axi_intc.hpp>
 #include <drivers/axi_timer.hpp>
+#include <drivers/axi_uart16550.hpp>
 
 extern "C" {
 #include <FreeRTOS.h>
@@ -55,7 +54,7 @@ auto capture_trap() noexcept -> trap_snapshot {
 }
 
 auto print_snapshot(const trap_snapshot& snap, const std::source_location& s) -> void {
-    core::sysout.log("Trap in %s:\n\tMCAUSE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n",
+    osal::sysout.log("Trap in %s:\n\tMCAUSE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n",
                      s.function_name(),
                      snap.mcause,
                      snap.mepc,
@@ -92,7 +91,7 @@ void vApplicationGetIdleTaskMemory(StaticTask_t** idle_task_tcb_buffer,
 }
 
 void vApplicationStackOverflowHook(TaskHandle_t task, char* task_name) {
-    core::sysout.log("%p Stack-overflow %s\n", task, task_name);
+    osal::sysout.log("%p Stack-overflow %s\n", task, task_name);
 }
 
 void freertos_risc_v_application_exception_handler() {
@@ -103,8 +102,8 @@ void freertos_risc_v_application_exception_handler() {
 }
 
 void freertos_risc_v_application_interrupt_handler() {
-    const core::irq_return irq_handled = app::interrupt_controller.isr();
-    if(irq_handled == core::irq_return::IRQ_SHOULD_YIELD) {
+    const osal::irq_return irq_handled = app::interrupt_controller.isr();
+    if(irq_handled == osal::irq_return::IRQ_SHOULD_YIELD) {
         portYIELD_FROM_ISR(pdTRUE);
     } else if(was_systick_int.exchange(0) != 0U) {
         if(xTaskIncrementTick()) {

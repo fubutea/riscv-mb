@@ -13,7 +13,8 @@ set(SOURCES
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
-    ${PROJECT_NAMESPACE}::core
+    ${PROJECT_NAMESPACE}::osal
+    nanoprintf
     doctest
     FakeIt::FakeIt-doctest)
 

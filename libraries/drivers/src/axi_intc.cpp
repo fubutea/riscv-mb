@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <limits>
 
-#include <core/irq.hpp>
+#include <osal/irq.hpp>
 
 #include "drivers/axi_intc.hpp"
 
@@ -36,7 +36,7 @@ auto axi_intc::hardware_interrupt_enable() -> int {
     return 0;
 }
 
-auto axi_intc::register_isr(size_t irq_id, core::interrupt_service_routine isr_func, void* ctx)
+auto axi_intc::register_isr(size_t irq_id, osal::interrupt_service_routine isr_func, void* ctx)
     -> int {
     if(isr_func == nullptr) {
         return -1;
@@ -58,10 +58,10 @@ auto axi_intc::register_isr(size_t irq_id, core::interrupt_service_routine isr_f
     return 0;
 }
 
-auto axi_intc::isr() -> core::irq_return {
-    auto irq_status       = core::irq_return::IRQ_NONE;
+auto axi_intc::isr() -> osal::irq_return {
+    auto irq_status       = osal::irq_return::IRQ_NONE;
     const uint32_t status = get_map()->int_status.read();
-    for(size_t i = 0; i < max_interrupt_ids_ && (irq_status != core::irq_return::IRQ_HANDLED);
+    for(size_t i = 0; i < max_interrupt_ids_ && (irq_status != osal::irq_return::IRQ_HANDLED);
         ++i) {
         if(status & (1 << i)) {
             auto it = std::ranges::find_if(irq_handlers_,

@@ -26,7 +26,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>/src)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    ${PROJECT_NAMESPACE}::core
+    ${PROJECT_NAMESPACE}::osal
     ${PROJECT_NAMESPACE}::drivers
     ${PROJECT_NAMESPACE}::freertos_config
     freertos_kernel)

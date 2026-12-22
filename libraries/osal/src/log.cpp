@@ -1,11 +1,10 @@
 #include <cstddef>
 #include <span>
 
-#include <osal/chrono.hpp>
-#include <osal/error.hpp>
-
-#include "core/io_operations.hpp"
-#include "core/log.hpp"
+#include "osal/chrono.hpp"
+#include "osal/error.hpp"
+#include "osal/io_operations.hpp"
+#include "osal/log.hpp"
 
 #define NANOPRINTF_IMPLEMENTATION
 #define NANOPRINTF_USE_LARGE_FORMAT_SPECIFIERS       (1)
@@ -17,17 +16,17 @@
 #define NANOPRINTF_USE_WRITEBACK_FORMAT_SPECIFIERS   (0)
 #include <nanoprintf.h>
 
-namespace core {
+namespace osal {
 
 auto dev_null::write(std::span<const std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
-    -> core::io_operations::io_result {
-    return core::io_operations::io_result {.status            = osal::error_code::ok,
+    -> osal::io_operations::io_result {
+    return osal::io_operations::io_result {.status            = osal::error_code::ok,
                                            .bytes_transferred = data.size()};
 }
 
 auto dev_null::read([[maybe_unused]] std::span<std::byte> buffer,
-                    [[maybe_unused]] osal::nanoseconds timeout) -> core::io_operations::io_result {
-    return core::io_operations::io_result {.status = osal::error_code::ok, .bytes_transferred = 0U};
+                    [[maybe_unused]] osal::nanoseconds timeout) -> osal::io_operations::io_result {
+    return osal::io_operations::io_result {.status = osal::error_code::ok, .bytes_transferred = 0U};
 }
 
 static dev_null nulldevice {};
@@ -46,4 +45,4 @@ auto logger::putc(int c, void* ctx) -> void {
 
 logger sysout {nulldevice};
 
-}    // namespace core
+}    // namespace osal

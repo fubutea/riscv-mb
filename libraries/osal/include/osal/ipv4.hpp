@@ -1,5 +1,5 @@
-#ifndef CORE_IPV4_HPP
-#define CORE_IPV4_HPP
+#ifndef OSAL_IPV4_HPP
+#define OSAL_IPV4_HPP
 
 #include <algorithm>
 #include <array>
@@ -8,7 +8,7 @@
 #include <limits>
 #include <span>
 
-namespace core {
+namespace osal {
 namespace detail {
 
 /*! \brief Intentionally non-constexpr to fail compilation, instead
@@ -124,6 +124,6 @@ constexpr auto operator""_ipv4(const char* str, size_t sz) -> ipv4_address {
 }
 }    // namespace literals
 
-}    // namespace core
+}    // namespace osal
 
 #endif

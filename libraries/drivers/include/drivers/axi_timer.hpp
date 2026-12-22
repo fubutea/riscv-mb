@@ -5,8 +5,8 @@
 
 #include <osal/chrono.hpp>
 
-#include <core/irq.hpp>
-#include <core/register.hpp>
+#include <osal/irq.hpp>
+#include <osal/register.hpp>
 
 namespace drivers {
 
@@ -50,13 +50,13 @@ public:
     };
 
     struct register_map {
-        core::device_register<TCSR0> tcsr0;      //! Timer 0 control and status register
-        core::device_register<uint32_t> tlr0;    //! Timer 0 load register
-        core::device_register<uint32_t> tcr0;    //! Timer 0 counter register
+        osal::device_register<TCSR0> tcsr0;      //! Timer 0 control and status register
+        osal::device_register<uint32_t> tlr0;    //! Timer 0 load register
+        osal::device_register<uint32_t> tcr0;    //! Timer 0 counter register
         uint64_t res_0;                          //! Reserved
-        core::device_register<TCSR1> tcsr1;      //! Timer 1 control and status register
-        core::device_register<uint32_t> tlr1;    //! Timer 1 load register
-        core::device_register<uint32_t> tcr1;    //! Timer 1 counter register
+        osal::device_register<TCSR1> tcsr1;      //! Timer 1 control and status register
+        osal::device_register<uint32_t> tlr1;    //! Timer 1 load register
+        osal::device_register<uint32_t> tcr1;    //! Timer 1 counter register
         uint32_t res_1;                          //! Reserved
     };
 
@@ -70,7 +70,7 @@ public:
 
     explicit axi_timer(uintptr_t base_address);
 
-    static auto isr(int, void*) -> core::irq_return;
+    static auto isr(int, void*) -> osal::irq_return;
 
     auto get_map() -> register_map*;
 

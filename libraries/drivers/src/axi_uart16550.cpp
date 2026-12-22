@@ -9,8 +9,8 @@
 #include <osal/mutex.hpp>
 #include <osal/types.hpp>
 
-#include <core/irq.hpp>
-#include <core/stopwatch.hpp>
+#include <osal/irq.hpp>
+#include <osal/stopwatch.hpp>
 
 extern "C" {
 #include <FreeRTOS.h>
@@ -21,13 +21,13 @@ extern "C" {
 
 namespace drivers {
 
-auto axi_uart16550::isr(const int id, void* const user_data) -> core::irq_return {
+auto axi_uart16550::isr(const int id, void* const user_data) -> osal::irq_return {
     if(user_data == nullptr) {
-        return core::irq_return::IRQ_NONE;
+        return osal::irq_return::IRQ_NONE;
     }
     auto* const drv = reinterpret_cast<axi_uart16550*>(user_data);
     if(id != drv->settings_.int_id) {
-        return core::irq_return::IRQ_NONE;
+        return osal::irq_return::IRQ_NONE;
     }
     return drv->handle_interrupt();
 }
@@ -79,8 +79,8 @@ auto axi_uart16550::set_loopback(bool enable) -> void {
 }
 
 auto axi_uart16550::write(std::span<const std::byte> data, osal::nanoseconds timeout)
-    -> core::io_operations::io_result {
-    core::io_operations::io_result res {osal::error_code::ok, 0U};
+    -> osal::io_operations::io_result {
+    osal::io_operations::io_result res {osal::error_code::ok, 0U};
 
     if(data.empty()) {
         res.status = osal::error_code::inval;
@@ -97,7 +97,7 @@ auto axi_uart16550::write(std::span<const std::byte> data, osal::nanoseconds tim
     // blocking
     tick_type ticks_to_wait {};
     osal::lock_guard<osal::mutex> guard(mutex_);
-    core::stopwatch<osal::system_clock> sw {true};
+    osal::stopwatch<osal::system_clock> sw {true};
 
     task_handle_               = xTaskGetCurrentTaskHandle();
     const size_t bytes_to_send = data.size();
@@ -105,7 +105,7 @@ auto axi_uart16550::write(std::span<const std::byte> data, osal::nanoseconds tim
     while(bytes_sent < bytes_to_send) {
         // clear task's notification field
         ulTaskNotifyTake(pdTRUE, 0);
-        const core::io_operations::io_result burst_res =
+        const osal::io_operations::io_result burst_res =
             write_burst(std::span<const std::byte> {data.begin() + bytes_sent, data.end()});
         bytes_sent        += burst_res.bytes_transferred;
         stats_.bytes_sent += burst_res.bytes_transferred;
@@ -142,15 +142,15 @@ auto axi_uart16550::write(std::span<const std::byte> data, osal::nanoseconds tim
 }
 
 auto axi_uart16550::read(std::span<std::byte> buffer, osal::nanoseconds timeout)
-    -> core::io_operations::io_result {
-    core::io_operations::io_result res = {osal::error_code::ok, 0U};
+    -> osal::io_operations::io_result {
+    osal::io_operations::io_result res = {osal::error_code::ok, 0U};
 
     if(buffer.empty()) {
         res.status = osal::error_code::inval;
         return res;
     }
 
-    core::stopwatch<osal::system_clock> sw {true};
+    osal::stopwatch<osal::system_clock> sw {true};
     const size_t bytes_to_read    = buffer.size();
     size_t bytes_rcvd             = {};
     osal::nanoseconds time_budget = timeout;
@@ -209,7 +209,7 @@ auto axi_uart16550::enable_tx_interrupt() -> void {
     taskEXIT_CRITICAL();
 }
 
-auto axi_uart16550::handle_interrupt() -> core::irq_return {
+auto axi_uart16550::handle_interrupt() -> osal::irq_return {
     bool can_yield {};
     // several interrupts might be queued, depending on their priority
     for(;;) {
@@ -253,10 +253,10 @@ auto axi_uart16550::handle_interrupt() -> core::irq_return {
         case interrupt_type::modem_status:
         case interrupt_type::receiver_line_status:
         default:
-            return core::irq_return::IRQ_HANDLED;
+            return osal::irq_return::IRQ_HANDLED;
         }
     }
-    return can_yield ? core::irq_return::IRQ_SHOULD_YIELD : core::irq_return::IRQ_HANDLED;
+    return can_yield ? osal::irq_return::IRQ_SHOULD_YIELD : osal::irq_return::IRQ_HANDLED;
 }
 
 auto axi_uart16550::set_baudrate() -> void {
@@ -279,7 +279,7 @@ auto axi_uart16550::set_baudrate() -> void {
 }
 
 auto axi_uart16550::write_burst(std::span<const std::byte> range)
-    -> core::io_operations::io_result {
+    -> osal::io_operations::io_result {
     size_t bytes_sent = {};
 
     if(map_->lsr.read_bits().thre == 1) /* fifo empty*/ {
@@ -288,10 +288,10 @@ auto axi_uart16550::write_burst(std::span<const std::byte> range)
             map_->cbr.write_bits(CBR {.data = static_cast<char>(range[i]), .reserved = {}});
             ++bytes_sent;
         }
-        return core::io_operations::io_result {.status            = osal::error_code::ok,
+        return osal::io_operations::io_result {.status            = osal::error_code::ok,
                                                .bytes_transferred = bytes_sent};
     }
-    return core::io_operations::io_result {.status            = osal::error_code::timed_out,
+    return osal::io_operations::io_result {.status            = osal::error_code::timed_out,
                                            .bytes_transferred = 0U};
 }
 

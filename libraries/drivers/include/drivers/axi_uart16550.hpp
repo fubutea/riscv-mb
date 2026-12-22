@@ -6,15 +6,15 @@
 #include <osal/mutex.hpp>
 #include <osal/queue.hpp>
 
-#include <core/io_operations.hpp>
-#include <core/irq.hpp>
-#include <core/register.hpp>
+#include <osal/io_operations.hpp>
+#include <osal/irq.hpp>
+#include <osal/register.hpp>
 
 #include <sys/types.h>
 
 namespace drivers {
 
-class axi_uart16550 : public core::io_operations {
+class axi_uart16550 : public osal::io_operations {
 public:
     enum baudrates : uint32_t {
         B600    = 600,
@@ -182,14 +182,14 @@ public:
     /*! \brief Shows the memory mapped register structure of the IP Core.
      */
     struct register_map {
-        core::device_register<CBR> cbr;    //!< Buffer register for sending / receiving.
-        core::device_register<IER> ier;    //!< Interrupt enable register.
-        core::device_register<IIR> iir;    //!< Interrupt identification register.
-        core::device_register<LCR> lcr;    //!< Line control register.
-        core::device_register<MCR> mcr;    //!< Modem control register.
-        core::device_register<LSR> lsr;    //!< Line status register.
-        core::device_register<MSR> msr;    //!< Modem status register.
-        core::device_register<SCR> scr;    //!< Scratch register.
+        osal::device_register<CBR> cbr;    //!< Buffer register for sending / receiving.
+        osal::device_register<IER> ier;    //!< Interrupt enable register.
+        osal::device_register<IIR> iir;    //!< Interrupt identification register.
+        osal::device_register<LCR> lcr;    //!< Line control register.
+        osal::device_register<MCR> mcr;    //!< Modem control register.
+        osal::device_register<LSR> lsr;    //!< Line status register.
+        osal::device_register<MSR> msr;    //!< Modem status register.
+        osal::device_register<SCR> scr;    //!< Scratch register.
     };
 
     /*! \brief Shows the alternativ memory mapped register structure of the IP Core.
@@ -197,14 +197,14 @@ public:
      *  This register map is valid if Bit 7 of the line control register is enable.
      */
     struct register_map_alternative {
-        core::device_register<DLL> dll;    //!< Divisor latch register (LSB).
-        core::device_register<DLL> dlm;    //!< Divisor latch register (MSB).
-        core::device_register<FCR> fcr;    //!< Interrupt identification register.
-        core::device_register<LCR> lcr;    //!< Line control register.
-        core::device_register<MCR> mcr;    //!< Modem control register.
-        core::device_register<LSR> lsr;    //!< Line status register.
-        core::device_register<MSR> msr;    //!< Modem status register.
-        core::device_register<SCR> scr;    //!< Scratch register.
+        osal::device_register<DLL> dll;    //!< Divisor latch register (LSB).
+        osal::device_register<DLL> dlm;    //!< Divisor latch register (MSB).
+        osal::device_register<FCR> fcr;    //!< Interrupt identification register.
+        osal::device_register<LCR> lcr;    //!< Line control register.
+        osal::device_register<MCR> mcr;    //!< Modem control register.
+        osal::device_register<LSR> lsr;    //!< Line status register.
+        osal::device_register<MSR> msr;    //!< Modem status register.
+        osal::device_register<SCR> scr;    //!< Scratch register.
     };
 
     static_assert(sizeof(register_map) == sizeof(register_map_alternative),
@@ -224,7 +224,7 @@ public:
      *  \param[in]  user_data   Optional pointer to user data.
      *  \return                 Returns the interrupt handling status.
      */
-    static auto isr(int id, void*) -> core::irq_return;
+    static auto isr(int id, void*) -> osal::irq_return;
 
     /*! \brief Constructs the object.
      *
@@ -244,10 +244,10 @@ public:
 
     auto write(std::span<const std::byte> data,
                osal::nanoseconds timeout = osal::nanoseconds::zero())
-        -> core::io_operations::io_result override;
+        -> osal::io_operations::io_result override;
 
     auto read(std::span<std::byte> buffer, osal::nanoseconds timeout = osal::nanoseconds::zero())
-        -> core::io_operations::io_result override;
+        -> osal::io_operations::io_result override;
 
     auto set_loopback(bool enable) -> void;
 private:
@@ -264,7 +264,7 @@ private:
      *
      *  \param[in]  type    The interrupt type to handle.
      */
-    auto handle_interrupt() -> core::irq_return;
+    auto handle_interrupt() -> osal::irq_return;
 
     /*! \brief Resets the IP-core.
      */
@@ -274,7 +274,7 @@ private:
      */
     auto set_baudrate() -> void;
 
-    auto write_burst(std::span<const std::byte> range) -> core::io_operations::io_result;
+    auto write_burst(std::span<const std::byte> range) -> osal::io_operations::io_result;
 
     register_map* map_;    //!< Pointer to the memory mapped registers.
     settings settings_ {};

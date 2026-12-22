@@ -5,8 +5,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include <core/irq.hpp>
-#include <core/register.hpp>
+#include <osal/irq.hpp>
+#include <osal/register.hpp>
 
 namespace drivers {
 
@@ -274,16 +274,16 @@ public:
     };
 
     struct register_map {
-        core::device_register<ISR> int_status;
-        core::device_register<IPR> int_pending;
-        core::device_register<IER> int_enable;
-        core::device_register<IAR> int_acknowledge;
-        core::device_register<SIE> set_int_enables;
-        core::device_register<CIE> clear_int_enables;
-        core::device_register<IVR> int_vector;
-        core::device_register<MER> master_enable;
-        core::device_register<IMR> int_mode;
-        core::device_register<ILR> int_level;
+        osal::device_register<ISR> int_status;
+        osal::device_register<IPR> int_pending;
+        osal::device_register<IER> int_enable;
+        osal::device_register<IAR> int_acknowledge;
+        osal::device_register<SIE> set_int_enables;
+        osal::device_register<CIE> clear_int_enables;
+        osal::device_register<IVR> int_vector;
+        osal::device_register<MER> master_enable;
+        osal::device_register<IMR> int_mode;
+        osal::device_register<ILR> int_level;
     };
 
 #pragma pack(pop)
@@ -295,13 +295,13 @@ public:
     auto master_enable() -> int;
     auto hardware_interrupt_enable() -> int;
 
-    auto register_isr(size_t irq_id, core::interrupt_service_routine isr_func, void* ctx) -> int;
+    auto register_isr(size_t irq_id, osal::interrupt_service_routine isr_func, void* ctx) -> int;
 
-    auto isr() -> core::irq_return;
+    auto isr() -> osal::irq_return;
 private:
     struct isr_pair {
         size_t irq_id;
-        core::interrupt_service_routine isr;
+        osal::interrupt_service_routine isr;
         void* ctx;
     };
 

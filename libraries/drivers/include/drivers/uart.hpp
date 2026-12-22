@@ -5,12 +5,12 @@
 #include <cstdint>
 #include <span>
 
-#include <core/io_operations.hpp>
-#include <core/register.hpp>
+#include <osal/io_operations.hpp>
+#include <osal/register.hpp>
 
 namespace drivers {
 
-class uart_driver final : public core::io_operations {
+class uart_driver final : public osal::io_operations {
 public:
     enum baudrates : uint32_t {
         B600    = 600,
@@ -189,22 +189,22 @@ public:
     };
 
     struct register_map {
-        core::device_register<XUARTPS_CR> control;
-        core::device_register<XUARTPS_MR> mode;
-        core::device_register<XUARTPS_IER> interrupt_enable;
-        core::device_register<XUARTPS_IDR> interrupt_disable;
-        core::device_register<XUARTPS_IMR> interrupt_mask;
-        core::device_register<XUARTPS_ISR> channel_interrupt_status;
-        core::device_register<XUARTPS_BAUDGEN> baudrate_generator;
-        core::device_register<XUARTPS_RXTOUT> receiver_timeout;
-        core::device_register<XUARTPS_RXWM> receiver_fifo_trigger_level;
-        core::device_register<XUARTPS_MODEMCR> modem_control;
-        core::device_register<XUARTPS_MODEMSR> modem_status;
-        core::device_register<XUARTPS_SR> channel_status;
-        core::device_register<XUARTPS_FIFO> transmit_and_receive_fifo;
-        core::device_register<XUARTPS_BAUDRATE_DIV> baudrate_divider;
-        core::device_register<XUARTPS_FLOW_DELAY> flow_control_delay;
-        core::device_register<XUARTPS_FIFO_TRIGGER_LVL> transmitter_fifo_trigger_level;
+        osal::device_register<XUARTPS_CR> control;
+        osal::device_register<XUARTPS_MR> mode;
+        osal::device_register<XUARTPS_IER> interrupt_enable;
+        osal::device_register<XUARTPS_IDR> interrupt_disable;
+        osal::device_register<XUARTPS_IMR> interrupt_mask;
+        osal::device_register<XUARTPS_ISR> channel_interrupt_status;
+        osal::device_register<XUARTPS_BAUDGEN> baudrate_generator;
+        osal::device_register<XUARTPS_RXTOUT> receiver_timeout;
+        osal::device_register<XUARTPS_RXWM> receiver_fifo_trigger_level;
+        osal::device_register<XUARTPS_MODEMCR> modem_control;
+        osal::device_register<XUARTPS_MODEMSR> modem_status;
+        osal::device_register<XUARTPS_SR> channel_status;
+        osal::device_register<XUARTPS_FIFO> transmit_and_receive_fifo;
+        osal::device_register<XUARTPS_BAUDRATE_DIV> baudrate_divider;
+        osal::device_register<XUARTPS_FLOW_DELAY> flow_control_delay;
+        osal::device_register<XUARTPS_FIFO_TRIGGER_LVL> transmitter_fifo_trigger_level;
     };
 
     struct clock_divisor_settings {
@@ -223,10 +223,10 @@ public:
 
     auto write(std::span<const std::byte> data,
                osal::nanoseconds timeout = osal::nanoseconds::zero())
-        -> core::io_operations::io_result override;
+        -> osal::io_operations::io_result override;
 
     auto read(std::span<std::byte> buffer, osal::nanoseconds timeout = osal::nanoseconds::zero())
-        -> core::io_operations::io_result override;
+        -> osal::io_operations::io_result override;
 private:
     register_map* const map_;
 };

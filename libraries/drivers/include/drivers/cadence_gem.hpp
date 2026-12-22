@@ -3,14 +3,14 @@
 
 #include <cstdint>
 
-#include <core/io_operations.hpp>
-#include <core/mac.hpp>
-#include <core/register.hpp>
+#include <osal/io_operations.hpp>
+#include <osal/mac.hpp>
+#include <osal/register.hpp>
 
 namespace drivers {
 /* Consult UG585 v1.14 p. 1324 */
 
-class cadence_gem : public core::io_operations {
+class cadence_gem : public osal::io_operations {
 public:
 #pragma pack(push, 1)
 
@@ -603,102 +603,102 @@ public:
     static_assert(sizeof(DESIGN_CFG5) == sizeof(uint32_t));
 
     struct register_map {
-        core::device_register<NWCTRL> nwctrl;
-        core::device_register<NWCFG> nwcfg;
-        core::device_register<NWSR> nwsr;
+        osal::device_register<NWCTRL> nwctrl;
+        osal::device_register<NWCFG> nwcfg;
+        osal::device_register<NWSR> nwsr;
         uint32_t reserved;
-        core::device_register<DMACR> dmacr;
-        core::device_register<TXSR> txsr;
-        core::device_register<RXQBASE> rxqbase;
-        core::device_register<TXQBASE> txqbase;
-        core::device_register<RXSR> rxsr;
-        core::device_register<ISR> isr;
-        core::device_register<IER> ier;
-        core::device_register<IDR> idr;
-        core::device_register<IMR> imr;
-        core::device_register<PHYMNTNC> phymntnc;
-        core::device_register<RXPAUSE> rxpause;
-        core::device_register<TXPAUSE> txpause;
+        osal::device_register<DMACR> dmacr;
+        osal::device_register<TXSR> txsr;
+        osal::device_register<RXQBASE> rxqbase;
+        osal::device_register<TXQBASE> txqbase;
+        osal::device_register<RXSR> rxsr;
+        osal::device_register<ISR> isr;
+        osal::device_register<IER> ier;
+        osal::device_register<IDR> idr;
+        osal::device_register<IMR> imr;
+        osal::device_register<PHYMNTNC> phymntnc;
+        osal::device_register<RXPAUSE> rxpause;
+        osal::device_register<TXPAUSE> txpause;
         uint32_t reserved_1[16];
-        core::device_register<uint32_t> hashl;
-        core::device_register<uint32_t> hashh;
-        core::device_register<uint32_t> laddr1l;
-        core::device_register<uint32_t> laddr1h;
-        core::device_register<uint32_t> laddr2l;
-        core::device_register<uint32_t> laddr2h;
-        core::device_register<uint32_t> laddr3l;
-        core::device_register<uint32_t> laddr3h;
-        core::device_register<uint32_t> laddr4l;
-        core::device_register<uint32_t> laddr4h;
-        core::device_register<MATCH> match1;
-        core::device_register<MATCH> match2;
-        core::device_register<MATCH> match3;
-        core::device_register<MATCH> match4;
-        core::device_register<WAKE_ON_LAN> wake_on_lan;
-        core::device_register<STRETCH> stretch;
-        core::device_register<STACKED_VLAN> stacked_vlan;
-        core::device_register<TX_PFC_PAUSE> tx_pfc_pause;
-        core::device_register<uint32_t> spec_addr1_mask_bot;
-        core::device_register<uint32_t> spec_addr1_mask_top;
+        osal::device_register<uint32_t> hashl;
+        osal::device_register<uint32_t> hashh;
+        osal::device_register<uint32_t> laddr1l;
+        osal::device_register<uint32_t> laddr1h;
+        osal::device_register<uint32_t> laddr2l;
+        osal::device_register<uint32_t> laddr2h;
+        osal::device_register<uint32_t> laddr3l;
+        osal::device_register<uint32_t> laddr3h;
+        osal::device_register<uint32_t> laddr4l;
+        osal::device_register<uint32_t> laddr4h;
+        osal::device_register<MATCH> match1;
+        osal::device_register<MATCH> match2;
+        osal::device_register<MATCH> match3;
+        osal::device_register<MATCH> match4;
+        osal::device_register<WAKE_ON_LAN> wake_on_lan;
+        osal::device_register<STRETCH> stretch;
+        osal::device_register<STACKED_VLAN> stacked_vlan;
+        osal::device_register<TX_PFC_PAUSE> tx_pfc_pause;
+        osal::device_register<uint32_t> spec_addr1_mask_bot;
+        osal::device_register<uint32_t> spec_addr1_mask_top;
         uint32_t reserved_2[11];
-        core::device_register<MODULE_ID> module_id;
-        core::device_register<uint32_t> octtxl;
-        core::device_register<OCTTXH> octtxh;
-        core::device_register<uint32_t> txcnt;
-        core::device_register<uint32_t> txbccnt;
-        core::device_register<uint32_t> txmccnt;
-        core::device_register<TXPAUSECNT> txpausecnt;
-        core::device_register<uint32_t> tx64cnt;
-        core::device_register<uint32_t> tx65cnt;
-        core::device_register<uint32_t> tx128cnt;
-        core::device_register<uint32_t> tx256cnt;
-        core::device_register<uint32_t> tx512nt;
-        core::device_register<uint32_t> tx1024cnt;
+        osal::device_register<MODULE_ID> module_id;
+        osal::device_register<uint32_t> octtxl;
+        osal::device_register<OCTTXH> octtxh;
+        osal::device_register<uint32_t> txcnt;
+        osal::device_register<uint32_t> txbccnt;
+        osal::device_register<uint32_t> txmccnt;
+        osal::device_register<TXPAUSECNT> txpausecnt;
+        osal::device_register<uint32_t> tx64cnt;
+        osal::device_register<uint32_t> tx65cnt;
+        osal::device_register<uint32_t> tx128cnt;
+        osal::device_register<uint32_t> tx256cnt;
+        osal::device_register<uint32_t> tx512nt;
+        osal::device_register<uint32_t> tx1024cnt;
         uint32_t reserved_3;
-        core::device_register<uint32_t> txuruncnt;
-        core::device_register<SNGLCOLL> snglcoll;
-        core::device_register<MULTICOLL> multicoll;
-        core::device_register<EXCESSCOLLCNT> excesscollcnt;
-        core::device_register<LATECOLLCNT> latecollcnt;
-        core::device_register<TXDEFERCNT> txdefercnt;
-        core::device_register<TXCSENSECNT> txcsensecnt;
-        core::device_register<uint32_t> octrxl;
-        core::device_register<OCTRXH> octrxh;
-        core::device_register<uint32_t> rxcnt;
-        core::device_register<uint32_t> rxbroadcnt;
-        core::device_register<uint32_t> rxmulticnt;
-        core::device_register<RXPAUSECNT> rxpausecnt;
-        core::device_register<uint32_t> rx64cnt;
-        core::device_register<uint32_t> rx65cnt;
-        core::device_register<uint32_t> rx128cnt;
-        core::device_register<uint32_t> rx256cnt;
-        core::device_register<uint32_t> rx512cnt;
-        core::device_register<uint32_t> rx1024cnt;
+        osal::device_register<uint32_t> txuruncnt;
+        osal::device_register<SNGLCOLL> snglcoll;
+        osal::device_register<MULTICOLL> multicoll;
+        osal::device_register<EXCESSCOLLCNT> excesscollcnt;
+        osal::device_register<LATECOLLCNT> latecollcnt;
+        osal::device_register<TXDEFERCNT> txdefercnt;
+        osal::device_register<TXCSENSECNT> txcsensecnt;
+        osal::device_register<uint32_t> octrxl;
+        osal::device_register<OCTRXH> octrxh;
+        osal::device_register<uint32_t> rxcnt;
+        osal::device_register<uint32_t> rxbroadcnt;
+        osal::device_register<uint32_t> rxmulticnt;
+        osal::device_register<RXPAUSECNT> rxpausecnt;
+        osal::device_register<uint32_t> rx64cnt;
+        osal::device_register<uint32_t> rx65cnt;
+        osal::device_register<uint32_t> rx128cnt;
+        osal::device_register<uint32_t> rx256cnt;
+        osal::device_register<uint32_t> rx512cnt;
+        osal::device_register<uint32_t> rx1024cnt;
         uint32_t reserved_4;
-        core::device_register<RXUNDRCNT> rxundrcnt;
-        core::device_register<RXOVRCNT> rxovrcnt;
-        core::device_register<RXJABCNT> rxjabcnt;
-        core::device_register<RXFCSCNT> rxfcscnt;
-        core::device_register<RXLENGTHCNT> rxlengthcnt;
-        core::device_register<RXSYMBCNT> rxsymbcnt;
-        core::device_register<RXALIGNCNT> rxaligncnt;
-        core::device_register<RXRESERRCNT> rxreserrcnt;
-        core::device_register<RXORCNT> rxorcnt;
-        core::device_register<RXIPCCNT> rxipccnt;
-        core::device_register<RXTCPCCNT> rxtcpccnt;
-        core::device_register<RXUDPCCNT> rxudpccnt;
+        osal::device_register<RXUNDRCNT> rxundrcnt;
+        osal::device_register<RXOVRCNT> rxovrcnt;
+        osal::device_register<RXJABCNT> rxjabcnt;
+        osal::device_register<RXFCSCNT> rxfcscnt;
+        osal::device_register<RXLENGTHCNT> rxlengthcnt;
+        osal::device_register<RXSYMBCNT> rxsymbcnt;
+        osal::device_register<RXALIGNCNT> rxaligncnt;
+        osal::device_register<RXRESERRCNT> rxreserrcnt;
+        osal::device_register<RXORCNT> rxorcnt;
+        osal::device_register<RXIPCCNT> rxipccnt;
+        osal::device_register<RXTCPCCNT> rxtcpccnt;
+        osal::device_register<RXUDPCCNT> rxudpccnt;
         uint32_t reserved_5[52];
-        core::device_register<DESIGN_CFG2> design_cfg2;
-        core::device_register<DESIGN_CFG3> design_cfg3;
-        core::device_register<DESIGN_CFG4> design_cfg4;
-        core::device_register<DESIGN_CFG5> design_cfg5;
+        osal::device_register<DESIGN_CFG2> design_cfg2;
+        osal::device_register<DESIGN_CFG3> design_cfg3;
+        osal::device_register<DESIGN_CFG4> design_cfg4;
+        osal::device_register<DESIGN_CFG5> design_cfg5;
     };
 
 #pragma pack(pop)
 
     struct settings {
         uint32_t cpu_1x_clock_speed;
-        core::mac_address device_mac;
+        osal::mac_address device_mac;
     };
 
     explicit cadence_gem(register_map* map);
@@ -707,8 +707,11 @@ public:
 
     auto initialize(const settings& s) -> bool;
 
-    auto write(std::span<const std::byte> data) -> std::ptrdiff_t override;
-    auto read(std::span<std::byte> buffer) -> std::ptrdiff_t override;
+    auto write(std::span<const std::byte> data,
+               osal::nanoseconds timeout = osal::nanoseconds::zero()) -> io_result override;
+
+    auto read(std::span<std::byte> buffer, osal::nanoseconds timeout = osal::nanoseconds::zero())
+        -> io_result override;
 private:
     //! Max MDIO interface clock frequency
     static constexpr uint32_t MAX_MDC_CLOCKF_FREQ_MHZ = 2'500'000U;

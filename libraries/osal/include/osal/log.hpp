@@ -1,23 +1,22 @@
-#ifndef CORE_LOG_HPP
-#define CORE_LOG_HPP
+#ifndef OSAL_LOG_HPP
+#define OSAL_LOG_HPP
 
 #include <cstddef>
 #include <nanoprintf.h>
 
-#include <osal/mutex.hpp>
+#include "osal/io_operations.hpp"
+#include "osal/mutex.hpp"
 
-#include "core/io_operations.hpp"
-
-namespace core {
+namespace osal {
 
 class dev_null final : public io_operations {
 public:
     auto write(std::span<const std::byte> data,
                osal::nanoseconds timeout = osal::nanoseconds::zero())
-        -> core::io_operations::io_result override;
+        -> osal::io_operations::io_result override;
 
     auto read(std::span<std::byte> buffer, osal::nanoseconds timeout = osal::nanoseconds::zero())
-        -> core::io_operations::io_result override;
+        -> osal::io_operations::io_result override;
 };
 
 class logger {
@@ -40,8 +39,8 @@ extern logger sysout;
 template<class... Args>
 auto logger::log(const char* fmt, Args... args) -> void {
     osal::lock_guard guard {mutex_};
-    npf_pprintf(&core::logger::putc, this, fmt, args...);
+    npf_pprintf(&osal::logger::putc, this, fmt, args...);
 }
 
-}    // namespace core
+}    // namespace osal
 #endif

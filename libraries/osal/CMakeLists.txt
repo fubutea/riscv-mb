@@ -1,6 +1,9 @@
 project(osal)
 
-set(SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/mutex.cpp")
+set(SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/mutex.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/log.cpp"
+)
 
 add_library(${PROJECT_NAME} ${SOURCES})
 add_library(${PROJECT_NAMESPACE}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
@@ -12,8 +15,15 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
+target_link_libraries(${PROJECT_NAME} PUBLIC nanoprintf)
+
 if(NOT ${ARCHITECTURE} STREQUAL "x64")
     add_vitis_cxx_system_includes(${PROJECT_NAME})
     target_link_libraries(${PROJECT_NAME} PUBLIC
         freertos_kernel)
+endif()
+
+if(${OSAL_WITH_TESTS})
+    enable_testing()
+    add_subdirectory(tests)
 endif()

@@ -2,12 +2,11 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "osal/types.hpp"
 #include <osal/chrono.hpp>
+#include <osal/log.hpp>
+#include <osal/types.hpp>
 
-#include <core/log.hpp>
-
-#include "drivers/axi_uart16550.hpp"
+#include <drivers/axi_uart16550.hpp>
 
 extern "C" {
 #include <FreeRTOS.h>
@@ -49,7 +48,7 @@ auto main() -> void {
         .int_id         = XPAR_FABRIC_AXI_UART16550_0_INTR});
 
     app::gpio_drv.get_map()->gpio_tri.write(0UL);
-    core::sysout.set_io_device(app::sysout_uart);
+    osal::sysout.set_io_device(app::sysout_uart);
 
     xTaskCreateStatic(test_func,
                       "test_func0",
@@ -73,10 +72,10 @@ auto main() -> void {
                       stack_storage[2].data(),
                       &task_storage[2]);
 
-    core::sysout.log("[MAIN]: Task start scheduler.\n");
+    osal::sysout.log("[MAIN]: Task start scheduler.\n");
     vTaskStartScheduler();
 
-    core::sysout.log("You should not be here. Insufficient Heap for FREERTOS.\n");
+    osal::sysout.log("You should not be here. Insufficient Heap for FREERTOS.\n");
 }
 
 static void test_func(void*) {
@@ -99,11 +98,11 @@ static void test_func(void*) {
 static void uart_rx(void*) {
     for(;;) {
         std::array<std::byte, 53> read_buffer {};
-        core::io_operations::io_result res =
+        osal::io_operations::io_result res =
             app::axi_uart.read(read_buffer, osal::nanoseconds::max());
         app::sysout_uart.write(read_buffer);
         const drivers::axi_uart16550::statistics stats = app::axi_uart.get_statistics();
-        core::sysout.log(
+        osal::sysout.log(
             "B_RD: %u\nSTAT: %u\nTX_INT: %u\nRX_INT: %u\nB_TX: %u\nB_RX: %u\nB_DRP: %u\n",
             res.bytes_transferred,
             static_cast<std::underlying_type_t<decltype(res.status)>>(res.status),
@@ -120,7 +119,7 @@ static void uart_tx(void*) {
     const tick_type delay = osal::duration_to_ticks(1_s);
     app::axi_uart.set_loopback(true);
 
-    core::sysout.log("[Main]: Delay is %u ticks\n", delay);
+    osal::sysout.log("[Main]: Delay is %u ticks\n", delay);
     std::array<char, 53> range;
     std::iota(range.begin(), range.end(), 'A');
     range.back() = '\n';

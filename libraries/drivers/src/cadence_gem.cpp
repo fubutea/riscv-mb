@@ -1,7 +1,7 @@
 #include <array>
 #include <cstdint>
 
-#include <core/mac.hpp>
+#include <osal/mac.hpp>
 
 #include "drivers/cadence_gem.hpp"
 

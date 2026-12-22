@@ -1,9 +1,9 @@
-#ifndef CORE_STOPWATCH_HPP
-#define CORE_STOPWATCH_HPP
+#ifndef OSAL_STOPWATCH_HPP
+#define OSAL_STOPWATCH_HPP
 
 #include "osal/chrono.hpp"
 
-namespace core {
+namespace osal {
 
 /*! \brief Stopwatch class to measure time intervals.
  *  \tparam Clock   The clock class to use
@@ -107,6 +107,6 @@ private:
     time_point start_point_ {};                  //!< The start point.
     bool running_ {false};                       //!< Indicates if stopwatch is active.
 };
-}    // namespace core
+}    // namespace osal
 
 #endif

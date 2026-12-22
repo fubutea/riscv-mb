@@ -56,7 +56,7 @@
             "inherits": "x64-base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "debug",
-                "CORE_WITH_TESTS": "ON"
+                "OSAL_WITH_TESTS": "ON"
             }
         }
     ],

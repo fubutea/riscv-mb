@@ -22,6 +22,5 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 
 target_link_libraries(${PROJECT_NAME} PUBLIC
     ${PROJECT_NAMESPACE}::osal
-    ${PROJECT_NAMESPACE}::core
     freertos_kernel)
 

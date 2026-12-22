@@ -1,5 +1,5 @@
-#ifndef CORE_MAC_HPP
-#define CORE_MAC_HPP
+#ifndef OSAL_MAC_HPP
+#define OSAL_MAC_HPP
 
 #include <algorithm>
 #include <array>
@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <span>
 
-namespace core {
+namespace osal {
 
 namespace detail {
 /*! \brief Intentionally non-constexpr to fail compilation, instead
@@ -137,6 +137,6 @@ constexpr auto operator""_mac(const char* str, size_t sz) -> mac_address {
 }
 
 }    // namespace literals
-}    // namespace core
+}    // namespace osal
 
 #endif

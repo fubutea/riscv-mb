@@ -1,5 +1,5 @@
-#ifndef CORE_REGISTER_HPP
-#define CORE_REGISTER_HPP
+#ifndef OSAL_REGISTER_HPP
+#define OSAL_REGISTER_HPP
 
 #include <bit>
 #include <concepts>
@@ -8,7 +8,7 @@
 #include <new>
 #include <type_traits>
 
-namespace core {
+namespace osal {
 namespace concepts {
 
 template<class T>
@@ -182,6 +182,6 @@ template<class T>
     return std::launder(reinterpret_cast<T*>(address));
 }
 
-}    // namespace core
+}    // namespace osal
 
 #endif
