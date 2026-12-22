@@ -7,7 +7,7 @@ proc get_script_dir {} {
 
 proc print { status colour msg } {
     set reset_colour "\033\[38;5;51m"
-    puts "\[[clock format [clock seconds] -format %H:%M:%S]\]\[${colour}${status}${reset_colour}\]: ${msg}"
+    puts "${colour}\[[clock format [clock seconds] -format %H:%M:%S]\]\[${status}${reset_colour}\]: ${msg}"
 }
 
 proc print_info { msg } {
@@ -26,7 +26,7 @@ set cwd             [ get_script_dir ]
 set firmware_path   "${cwd}/firmware"
 set bitstream_file  "${firmware_path}/vitis_ws/platform/export/platform/hw/sdt/riscv_mb_fw.bit"
 set psu_init_file   "${firmware_path}/vitis_ws/platform/export/platform/hw/sdt/ps7_init.tcl"
-set app_file        "/tmp/build/riscv-debug/app/riscv_mb_app"
+set app_file        "/tmp/build/riscv-release/app/riscv_mb_app"
 
 try {
     print_info "connect -host ${host} -port ${port}"

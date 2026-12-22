@@ -290,6 +290,8 @@ public:
 
     explicit axi_intc(uintptr_t base_address);
 
+    ~axi_intc() = default;
+
     auto get_map() -> register_map*;
 
     auto master_enable() -> int;

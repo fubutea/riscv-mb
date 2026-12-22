@@ -12,7 +12,7 @@ endif()
 set(BSP_INCLUDE_PATH
     "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vitis_ws/platform/export/platform/sw/standalone_microblaze_riscv_0/include")
 
-set(PROJECT_NAMESPACE "3sm")
+set(PROJECT_NAMESPACE "riscv")
 set(FREERTOS_PORT "GCC_RISC_V_GENERIC" CACHE STRING "" FORCE)
 set(FREERTOS_RISCV_EXTENSION "RISCV_no_extensions" CACHE STRING "" FORCE)
 

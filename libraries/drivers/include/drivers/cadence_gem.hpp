@@ -703,6 +703,8 @@ public:
 
     explicit cadence_gem(register_map* map);
 
+    ~cadence_gem() override = default;
+
     auto get_map() -> register_map*;
 
     auto initialize(const settings& s) -> bool;

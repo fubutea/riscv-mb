@@ -1,8 +1,11 @@
 project(osal)
 
+option(OSAL_ENABLE_NANOPRINTF "Use nanoprintf for formatted logging, else a stub is used" ON)
+
 set(SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/mutex.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/log.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/stdlib_stubs.cpp"
 )
 
 add_library(${PROJECT_NAME} ${SOURCES})
@@ -15,7 +18,10 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 target_include_directories(${PROJECT_NAME} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
-target_link_libraries(${PROJECT_NAME} PUBLIC nanoprintf)
+if(OSAL_ENABLE_NANOPRINTF)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC OSAL_ENABLE_NANOPRINTF)
+    target_link_libraries(${PROJECT_NAME} PUBLIC nanoprintf)
+endif()
 
 if(NOT ${ARCHITECTURE} STREQUAL "x64")
     add_vitis_cxx_system_includes(${PROJECT_NAME})

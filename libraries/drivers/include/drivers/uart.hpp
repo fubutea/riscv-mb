@@ -214,6 +214,8 @@ public:
 
     explicit uart_driver(uintptr_t base_address);
 
+    ~uart_driver() override = default;
+
     static auto find_clock_div_settings(uint32_t ref_clock, uint32_t baudrate)
         -> clock_divisor_settings;
 

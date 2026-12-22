@@ -4,7 +4,6 @@
 #include <bit>
 #include <concepts>
 #include <cstdint>
-#include <new>
 #include <type_traits>
 
 namespace osal {

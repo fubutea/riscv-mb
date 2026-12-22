@@ -1,9 +1,12 @@
 set(CMAKE_TRY_COMPILE_TARGET_TYPE "STATIC_LIBRARY")
 
-set(CMAKE_CXX_COMPILER "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-g++")
-set(CMAKE_C_COMPILER   "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-gcc")
-set(CMAKE_ASM_COMPILER "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-gcc")
-set(CMAKE_LINKER       "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-ld")
+set(CMAKE_CXX_COMPILER       "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-g++")
+set(CMAKE_C_COMPILER         "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-gcc")
+set(CMAKE_ASM_COMPILER       "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-gcc")
+set(CMAKE_LINKER             "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-ld")
+set(CMAKE_OBJDUMP            "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-objdump")
+set(ELF_SIZE_TOOL            "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-size")
+set(SYMBOL_INSPECTION_TOOL   "$ENV{XILINX_VITIS}/gnu/riscv/lin/bin/riscv64-unknown-elf-nm")
 
 set(CMAKE_SYSTEM_NAME  "Generic")
 

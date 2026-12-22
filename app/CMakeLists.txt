@@ -15,7 +15,7 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 target_link_options(${PROJECT_NAME} PRIVATE
     ${COMMON_LINK_OPTIONS}
     "-T${CMAKE_CURRENT_SOURCE_DIR}/lscript.ld"
-    "-Wl,--build-id=none")
+    "-Wl,-Map=$<TARGET_FILE:${PROJECT_NAME}>.map")
 
 target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE
     $<BUILD_INTERFACE:${BSP_INCLUDE_PATH}>)
@@ -30,3 +30,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     ${PROJECT_NAMESPACE}::drivers
     ${PROJECT_NAMESPACE}::freertos_config
     freertos_kernel)
+
+# Post-processing of ELF file.
+add_custom_target(${PROJECT_NAME}_diagnostics ALL
+    COMMAND ${ELF_SIZE_TOOL} $<TARGET_FILE:${PROJECT_NAME}>
+    COMMAND ${SYMBOL_INSPECTION_TOOL} --size-sort -C $<TARGET_FILE:${PROJECT_NAME}>
+        > "$<TARGET_FILE:${PROJECT_NAME}>.sz"
+    COMMAND ${CMAKE_OBJDUMP} -d -S $<TARGET_FILE:${PROJECT_NAME}> > "$<TARGET_FILE:${PROJECT_NAME}>.s"
+)

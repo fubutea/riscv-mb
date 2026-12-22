@@ -2,12 +2,11 @@
 
 .global _boot
 .global __stack
-.global freertos_risc_trap_handler
+.global freertos_risc_v_trap_handler
 
 .section .text.init,"ax"
 
 _boot:
-    /* FIXME: Initialize mtvec CSR to _trap_handler */
     la	    t0, freertos_risc_v_trap_handler
     csrw	mtvec, t0
     csrwi   mstatus, 0
@@ -64,7 +63,10 @@ _boot:
     j 	    _start		    /* jump to C startup code */
 
 .align 2
-.Ldone:	j	.Ldone		/* We should only get here for unhandled traps*/
+.Ldone:
+    ebreak
+    wfi
+    j	.Ldone		/* We should only get here for unhandled traps*/
 
 .end
 

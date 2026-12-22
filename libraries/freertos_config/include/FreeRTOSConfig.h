@@ -3,7 +3,7 @@
 // RISCV specific defines
 #define configMTIME_BASE_ADDRESS    (0)
 #define configMTIMECMP_BASE_ADDRESS (0)
-#define configISR_STACK_SIZE_WORDS  (512)
+#define configISR_STACK_SIZE_WORDS  (256)
 
 #define configUSE_PREEMPTION (1)
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION (0)
@@ -11,15 +11,15 @@
 #define configCPU_CLOCK_HZ (50000000)
 #define configTICK_RATE_HZ (1000)
 #define configMAX_PRIORITIES (7)
-#define configMINIMAL_STACK_SIZE ( (unsigned short) 256)
-#define configMAX_TASK_NAME_LEN  (16)
+#define configMINIMAL_STACK_SIZE ( (unsigned short) 128)
+#define configMAX_TASK_NAME_LEN  (4)
 #define configUSE_16_BIT_TICKS (0)
 #define configIDLE_SHOULD_YIELD (0)
 #define configUSE_TASK_NOTIFICATIONS (1)
-#define configTASK_NOTIFICATION_ARRAY_ENTRIES (16)
+#define configTASK_NOTIFICATION_ARRAY_ENTRIES (1)
 #define configUSE_MUTEXES (1)
 #define configUSE_RECURSIVE_MUTEXES (0)
-#define configUSE_COUNTING_SEMAPHORES (1)
+#define configUSE_COUNTING_SEMAPHORES (0)
 #define configUSE_ALTERNATIVE_API (0)
 #define configCHECK_FOR_STACK_OVERFLOW (1)
 #define configQUEUE_REGISTRY_SIZE (8)
@@ -46,7 +46,7 @@
 #define configUSE_TRACE_FACILITY (0)
 
 /* Co-routine definitions. */
-#define configUSE_CO_ROUTINES 0
+#define configUSE_CO_ROUTINES (0)
 #define configUSE_CO_ROUTINE_PRIORITIES (2)
 
 /* Software Timer definitions. */
@@ -82,10 +82,10 @@
 #define INCLUDE_xTaskGetSchedulerState         1
 #define INCLUDE_xTaskGetCurrentTaskHandle      1
 #define INCLUDE_uxTaskGetStackHighWaterMark    0
-#define INCLUDE_xTaskGetIdleTaskHandle         1
-#define INCLUDE_eTaskGetState                  1
+#define INCLUDE_xTaskGetIdleTaskHandle         0
+#define INCLUDE_eTaskGetState                  0
 #define INCLUDE_xTimerPendFunctionCall         0
-#define INCLUDE_xTaskAbortDelay                1
+#define INCLUDE_xTaskAbortDelay                0
 #define INCLUDE_xTaskGetHandle                 1
-#define INCLUDE_xTaskResumeFromISR             1
+#define INCLUDE_xTaskResumeFromISR             0
 // clang-format on/

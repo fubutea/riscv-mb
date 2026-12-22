@@ -53,12 +53,14 @@ auto capture_trap() noexcept -> trap_snapshot {
     return snap;
 }
 
-auto print_snapshot(const trap_snapshot& snap, const std::source_location& s) -> void {
-    osal::sysout.log("Trap in %s:\n\tMCAUSE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n",
-                     s.function_name(),
-                     snap.mcause,
-                     snap.mepc,
-                     snap.mstatus);
+auto print_snapshot(
+    [[maybe_unused]] const trap_snapshot& snap,
+    [[maybe_unused]] const std::source_location& s = std::source_location::current()) -> void {
+    LOG_INFO("Trap in %s:\n\tMCAUSE: 0x%x\n\tMEPC: 0x%x\n\tMSTATUS: 0x%x\n",
+             s.function_name(),
+             snap.mcause,
+             snap.mepc,
+             snap.mstatus);
 }
 
 extern "C" {
@@ -91,7 +93,9 @@ void vApplicationGetIdleTaskMemory(StaticTask_t** idle_task_tcb_buffer,
 }
 
 void vApplicationStackOverflowHook(TaskHandle_t task, char* task_name) {
-    osal::sysout.log("%p Stack-overflow %s\n", task, task_name);
+    LOG_INFO("%p Stack-overflow %s\n", task, task_name);
+    print_snapshot(capture_trap());
+    terminate();
 }
 
 void freertos_risc_v_application_exception_handler() {

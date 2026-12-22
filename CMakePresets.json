@@ -37,7 +37,8 @@
             "description": "riscv-debug executable",
             "inherits": "riscv-base",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "debug"
+                "CMAKE_BUILD_TYPE": "debug",
+                "OSAL_ENABLE_NANOPRINTF": "ON"
             }
         },
         {
@@ -46,7 +47,8 @@
             "description": "riscv-release executable",
             "inherits": "riscv-base",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "MinSizeRel"
+                "CMAKE_BUILD_TYPE": "MinSizeRel",
+                "OSAL_ENABLE_NANOPRINTF": "OFF"
             }
         },
         {

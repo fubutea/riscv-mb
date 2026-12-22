@@ -62,6 +62,8 @@ public:
 #pragma pack(pop)
 
     explicit axi_gpio(uintptr_t base_address);
+    ~axi_gpio() = default;
+
     auto get_map() -> register_map*;
 private:
     register_map* map_;

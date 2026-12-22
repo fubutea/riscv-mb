@@ -1,11 +1,7 @@
 #include <cstddef>
 #include <span>
 
-#include "osal/chrono.hpp"
-#include "osal/error.hpp"
-#include "osal/io_operations.hpp"
-#include "osal/log.hpp"
-
+#if defined(OSAL_ENABLE_NANOPRINTF)
 #define NANOPRINTF_IMPLEMENTATION
 #define NANOPRINTF_USE_LARGE_FORMAT_SPECIFIERS       (1)
 #define NANOPRINTF_USE_FIELD_WIDTH_FORMAT_SPECIFIERS (1)
@@ -15,6 +11,12 @@
 #define NANOPRINTF_USE_BINARY_FORMAT_SPECIFIERS      (1)
 #define NANOPRINTF_USE_WRITEBACK_FORMAT_SPECIFIERS   (0)
 #include <nanoprintf.h>
+#endif
+
+#include "osal/chrono.hpp"
+#include "osal/error.hpp"
+#include "osal/io_operations.hpp"
+#include "osal/log.hpp"
 
 namespace osal {
 

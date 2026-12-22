@@ -2,8 +2,12 @@
 #define OSAL_LOG_HPP
 
 #include <cstddef>
-#include <nanoprintf.h>
 
+#if defined(OSAL_ENABLE_NANOPRINTF)
+#include <nanoprintf.h>
+#endif
+
+#include "osal/chrono.hpp"
 #include "osal/io_operations.hpp"
 #include "osal/mutex.hpp"
 
@@ -14,6 +18,8 @@ namespace osal {
  */
 class dev_null final : public io_operations {
 public:
+    ~dev_null() override = default;
+
     /*! \brief Writes the data to the null-device.
      *
      *  \param[in]  data    Data to write.
@@ -47,6 +53,7 @@ public:
      *  \param[in]  io_device   The device to use for output.
      */
     logger(io_operations& io_device);
+    ~logger() = default;
 
     /*\brief Logs the provided arguments in a formatted matter.
      * \tparam  Args
@@ -77,9 +84,26 @@ extern logger sysout;
 
 template<class... Args>
 auto logger::log(const char* fmt, Args... args) -> void {
+#if defined(OSAL_ENABLE_NANOPRINTF)
     osal::lock_guard guard {mutex_};
+    const auto now =
+        osal::duration_cast<osal::milliseconds>(osal::system_clock::now().time_since_epoch());
+    npf_pprintf(&osal::logger::putc, this, "[%lld ms] ", now.count());
     npf_pprintf(&osal::logger::putc, this, fmt, args...);
+#else
+    static_cast<void>(fmt);
+    (static_cast<void>(args), ...);
+#endif
 }
+
+#ifndef NDEBUG
+#define LOG_INFO(fmt, ...) ::osal::sysout.log(fmt __VA_OPT__(, ) __VA_ARGS__);
+#else
+#define LOG_INFO(...)                                                                              \
+    do {                                                                                           \
+        (void) sizeof(__VA_ARGS__);                                                                \
+    } while(0)
+#endif
 
 }    // namespace osal
 #endif

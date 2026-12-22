@@ -3,11 +3,10 @@
 
 #include <cstdint>
 
-#include <osal/mutex.hpp>
-#include <osal/queue.hpp>
-
 #include <osal/io_operations.hpp>
 #include <osal/irq.hpp>
+#include <osal/mutex.hpp>
+#include <osal/queue.hpp>
 #include <osal/register.hpp>
 
 #include <sys/types.h>
@@ -231,6 +230,8 @@ public:
      *  \param[in]  address The memory address of the ip-core's register.
      */
     explicit axi_uart16550(uintptr_t address);
+
+    ~axi_uart16550() override = default;
 
     auto get_statistics() const -> const statistics&;
 

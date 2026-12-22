@@ -4,7 +4,6 @@
 #include <cstdint>
 
 #include <osal/chrono.hpp>
-
 #include <osal/irq.hpp>
 #include <osal/register.hpp>
 
@@ -69,6 +68,8 @@ public:
     };
 
     explicit axi_timer(uintptr_t base_address);
+
+    ~axi_timer() override = default;
 
     static auto isr(int, void*) -> osal::irq_return;
 

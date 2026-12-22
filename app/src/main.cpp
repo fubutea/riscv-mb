@@ -1,6 +1,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 
 #include <osal/chrono.hpp>
 #include <osal/log.hpp>
@@ -18,10 +19,15 @@ extern "C" {
 
 using namespace osal::literals;
 
+//! Stack depth in u32 words.
 static constexpr uint32_t STACK_DEPTH = configMINIMAL_STACK_SIZE * 2U;
-using stack_space                     = std::array<StackType_t, STACK_DEPTH>;
-static constexpr uint32_t TASK_COUNT  = 3U;
+//! Alias for a stack array in words.
+using stack_space = std::array<StackType_t, STACK_DEPTH>;
+//! The number of tasks in the application.
+static constexpr uint32_t TASK_COUNT = 3U;
+//! The storage for the tasks, i.e. TCBs.
 static std::array<StaticTask_t, TASK_COUNT> task_storage {};
+//! The stackspace for the tasks.
 static std::array<stack_space, TASK_COUNT> stack_storage {};
 
 #ifdef __cplusplus
@@ -38,6 +44,7 @@ static void test_func(void*);
 
 auto main() -> void {
     osal::system_clock::set_time_source(app::axi_tmr);
+    osal::sysout.set_io_device(app::sysout_uart);
     app::sysout_uart.init(
         drivers::uart_driver::settings {.uart_ref_clock = XPAR_MICROBLAZE_RISCV_TIMEBASE_FREQUENCY,
                                         .baudrate       = drivers::uart_driver::B115200});
@@ -48,34 +55,31 @@ auto main() -> void {
         .int_id         = XPAR_FABRIC_AXI_UART16550_0_INTR});
 
     app::gpio_drv.get_map()->gpio_tri.write(0UL);
-    osal::sysout.set_io_device(app::sysout_uart);
-
+    LOG_INFO("Registering tasks\n");
     xTaskCreateStatic(test_func,
-                      "test_func0",
+                      "f1",
                       STACK_DEPTH,
                       nullptr,
                       tskIDLE_PRIORITY + 1,
                       stack_storage[0].data(),
                       &task_storage[0]);
     xTaskCreateStatic(uart_tx,
-                      "uart_test",
+                      "f2",
                       STACK_DEPTH,
                       nullptr,
                       tskIDLE_PRIORITY + 2,
                       stack_storage[1].data(),
                       &task_storage[1]);
     xTaskCreateStatic(uart_rx,
-                      "uart_test",
+                      "f3",
                       STACK_DEPTH,
                       nullptr,
                       tskIDLE_PRIORITY + 3,
                       stack_storage[2].data(),
                       &task_storage[2]);
 
-    osal::sysout.log("[MAIN]: Task start scheduler.\n");
+    LOG_INFO("Scheduler start\n");
     vTaskStartScheduler();
-
-    osal::sysout.log("You should not be here. Insufficient Heap for FREERTOS.\n");
 }
 
 static void test_func(void*) {
@@ -98,19 +102,7 @@ static void test_func(void*) {
 static void uart_rx(void*) {
     for(;;) {
         std::array<std::byte, 53> read_buffer {};
-        osal::io_operations::io_result res =
-            app::axi_uart.read(read_buffer, osal::nanoseconds::max());
-        app::sysout_uart.write(read_buffer);
-        const drivers::axi_uart16550::statistics stats = app::axi_uart.get_statistics();
-        osal::sysout.log(
-            "B_RD: %u\nSTAT: %u\nTX_INT: %u\nRX_INT: %u\nB_TX: %u\nB_RX: %u\nB_DRP: %u\n",
-            res.bytes_transferred,
-            static_cast<std::underlying_type_t<decltype(res.status)>>(res.status),
-            stats.tx_interrupts,
-            stats.rx_interrupts,
-            stats.bytes_sent,
-            stats.bytes_received,
-            stats.bytes_dropped);
+        std::ignore = app::axi_uart.read(read_buffer, osal::nanoseconds::max());
     }
     vTaskDelete(nullptr);
 }
@@ -119,11 +111,11 @@ static void uart_tx(void*) {
     const tick_type delay = osal::duration_to_ticks(1_s);
     app::axi_uart.set_loopback(true);
 
-    osal::sysout.log("[Main]: Delay is %u ticks\n", delay);
     std::array<char, 53> range;
     std::iota(range.begin(), range.end(), 'A');
     range.back() = '\n';
     for(;;) {
+        LOG_INFO("Sending msg\n");
         app::axi_uart.write(
             std::span<std::byte> {reinterpret_cast<std::byte*>(range.data()), range.size()},
             osal::nanoseconds::max());

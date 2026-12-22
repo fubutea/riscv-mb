@@ -30,7 +30,7 @@ SECTIONS
 } > microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory_0
 
 .text : {
-   . = ALIGN(2048);
+   . = ALIGN(4);
    *(.text)
    *(.text.*)
    *(.gnu.linkonce.t.*)
@@ -155,7 +155,7 @@ SECTIONS
    __sbss_end = .;
 } > microblaze_riscv_0_local_memory_dlmb_bram_if_cntlr_memory_0
 
-.sbss2 : {
+.sbss2 (NOLOAD) : {
    __sbss2_start = .;
    *(.sbss2)
    *(.sbss2.*)
