@@ -68,7 +68,7 @@ public:
         int irq_id_t0;                     // T The timer's interrupt ID.
     };
 
-    explicit axi_timer(register_map* const map);
+    explicit axi_timer(uintptr_t base_address);
 
     static auto isr(int, void*) -> core::irq_return;
 

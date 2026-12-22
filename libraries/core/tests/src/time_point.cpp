@@ -2,7 +2,7 @@
 
 #include <doctest/doctest.h>
 
-TEST_SUITE("time_point") {
+TEST_SUITE_BEGIN("time_point") {
     struct DummyClock {
         using duration = osal::milliseconds;
         using rep      = typename duration::rep;

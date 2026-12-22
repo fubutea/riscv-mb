@@ -1,6 +1,7 @@
 #include <atomic>
 #include <cstdint>
 #include <limits>
+#include <projdefs.h>
 #include <source_location>
 
 #include <osal/chrono.hpp>
@@ -8,21 +9,17 @@
 #include <core/irq.hpp>
 #include <core/log.hpp>
 
+#include "drivers/axi_uart16550.hpp"
 #include <drivers/axi_intc.hpp>
 #include <drivers/axi_timer.hpp>
 
 extern "C" {
 #include <FreeRTOS.h>
-#include <FreeRTOSConfig.h>
 #include <task.h>
 #include <xparameters.h>
 }
 
-drivers::axi_timer axi_tmr {
-    reinterpret_cast<drivers::axi_timer::register_map*>(XPAR_AXI_TIMER_0_BASEADDR)};
-
-drivers::axi_intc interrupt_controller {
-    reinterpret_cast<drivers::axi_intc::register_map*>(XPAR_AXI_INTC_0_BASEADDR)};
+#include "system.hpp"
 
 static std::atomic<uint32_t> was_systick_int;
 
@@ -72,13 +69,16 @@ void vPortSetupTimerInterrupt(void) {
         .clock_period  = osal::nanoseconds(osal::nano::den / configCPU_CLOCK_HZ),
         .irq_id_t0     = 0x0,
     };
-    axi_tmr.register_cb(systick_callback);
-    axi_tmr.init(s);
+    app::axi_tmr.register_cb(systick_callback);
+    app::axi_tmr.init(s);
 
-    interrupt_controller.get_map()->int_enable.write(std::numeric_limits<uint32_t>::max());
-    interrupt_controller.register_isr(0x0, &drivers::axi_timer::isr, &axi_tmr);
-    interrupt_controller.master_enable();
-    interrupt_controller.hardware_interrupt_enable();
+    app::interrupt_controller.get_map()->int_enable.write(std::numeric_limits<uint32_t>::max());
+    app::interrupt_controller.register_isr(
+        XPAR_FABRIC_AXI_TIMER_0_INTR, &drivers::axi_timer::isr, &app::axi_tmr);
+    app::interrupt_controller.register_isr(
+        XPAR_FABRIC_AXI_UART16550_0_INTR, &drivers::axi_uart16550::isr, &app::axi_uart);
+    app::interrupt_controller.master_enable();
+    app::interrupt_controller.hardware_interrupt_enable();
 }
 
 void vApplicationGetIdleTaskMemory(StaticTask_t** idle_task_tcb_buffer,
@@ -103,8 +103,10 @@ void freertos_risc_v_application_exception_handler() {
 }
 
 void freertos_risc_v_application_interrupt_handler() {
-    [[maybe_unused]] const core::irq_return irq_handled = interrupt_controller.isr();
-    if(was_systick_int.exchange(0) != 0U) {
+    const core::irq_return irq_handled = app::interrupt_controller.isr();
+    if(irq_handled == core::irq_return::IRQ_SHOULD_YIELD) {
+        portYIELD_FROM_ISR(pdTRUE);
+    } else if(was_systick_int.exchange(0) != 0U) {
         if(xTaskIncrementTick()) {
             vTaskSwitchContext();
         }

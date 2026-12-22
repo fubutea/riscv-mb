@@ -2,6 +2,7 @@
 #include <span>
 
 #include <osal/chrono.hpp>
+#include <osal/error.hpp>
 
 #include "core/io_operations.hpp"
 #include "core/log.hpp"
@@ -18,17 +19,15 @@
 
 namespace core {
 
-auto dev_null::write(std::span<std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
+auto dev_null::write(std::span<const std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
     -> core::io_operations::io_result {
-
-    return core::io_operations::io_result {.status            = core::io_operations::io_status::ok,
+    return core::io_operations::io_result {.status            = osal::error_code::ok,
                                            .bytes_transferred = data.size()};
 }
 
 auto dev_null::read([[maybe_unused]] std::span<std::byte> buffer,
                     [[maybe_unused]] osal::nanoseconds timeout) -> core::io_operations::io_result {
-    return core::io_operations::io_result {.status            = io_operations::io_status::ok,
-                                           .bytes_transferred = 0U};
+    return core::io_operations::io_result {.status = osal::error_code::ok, .bytes_transferred = 0U};
 }
 
 static dev_null nulldevice {};

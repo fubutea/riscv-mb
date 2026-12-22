@@ -707,7 +707,7 @@ public:
 
     auto initialize(const settings& s) -> bool;
 
-    auto write(std::span<std::byte> data) -> std::ptrdiff_t override;
+    auto write(std::span<const std::byte> data) -> std::ptrdiff_t override;
     auto read(std::span<std::byte> buffer) -> std::ptrdiff_t override;
 private:
     //! Max MDIO interface clock frequency

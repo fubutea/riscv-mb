@@ -26,7 +26,7 @@ set cwd             [ get_script_dir ]
 set firmware_path   "${cwd}/firmware"
 set bitstream_file  "${firmware_path}/vitis_ws/platform/export/platform/hw/sdt/riscv_mb_fw.bit"
 set psu_init_file   "${firmware_path}/vitis_ws/platform/export/platform/hw/sdt/ps7_init.tcl"
-set app_file        "build/riscv-debug/app/riscv_mb_app"
+set app_file        "/tmp/build/riscv-debug/app/riscv_mb_app"
 
 try {
     print_info "connect -host ${host} -port ${port}"

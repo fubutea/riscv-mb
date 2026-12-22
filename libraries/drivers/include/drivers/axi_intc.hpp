@@ -288,7 +288,7 @@ public:
 
 #pragma pack(pop)
 
-    explicit axi_intc(register_map* const map);
+    explicit axi_intc(uintptr_t base_address);
 
     auto get_map() -> register_map*;
 

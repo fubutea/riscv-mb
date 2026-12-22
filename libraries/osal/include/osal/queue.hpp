@@ -2,10 +2,12 @@
 #define OSAL_QUEUE_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <type_traits>
 
 #include "osal/architecture.hpp"
 #include "osal/chrono.hpp"
+#include "osal/types.hpp"
 
 #if PLATFORM_ARCH == ARCH_RISCV
 extern "C" {
@@ -47,18 +49,14 @@ public:
         if(handle_ == nullptr) {
             return false;
         }
-        const auto ticks_to_wait = duration_to_ticks(timeout);
-        return xQueuePeek(handle_, &out, ticks_to_wait) == pdTRUE;
+        const TickType_t time_to_wait = ticks_to_wait(timeout);
+        return xQueuePeek(handle_, &out, time_to_wait) == pdTRUE;
     }
 
     template<class Dur>
     requires is_duration<Dur>::value
     auto front(reference value, const Dur& timeout = Dur::zero()) const noexcept -> bool {
         return front(value, timeout);
-    }
-
-    auto front_blocking(reference value) const noexcept -> bool {
-        return handle_ != nullptr ? xQueuePeek(handle_, &value, portMAX_DELAY) == pdTRUE : false;
     }
 
     // Capacity
@@ -90,18 +88,14 @@ public:
         const_reference value,
         const osal::duration<Rep, Period>& timeout = osal::duration<Rep, Period>::zero()) noexcept
         -> bool {
-        const TickType_t ticks_to_wait = duration_to_ticks(timeout);
-        return handle_ != nullptr ? xQueueSend(handle_, &value, ticks_to_wait) == pdTRUE : false;
+        const TickType_t time_to_wait = ticks_to_wait(timeout);
+        return handle_ != nullptr ? xQueueSend(handle_, &value, time_to_wait) == pdTRUE : false;
     }
 
     template<class Dur>
     requires osal::is_duration<Dur>::value
     auto push(const_reference value, const Dur& timeout = Dur::zero()) noexcept -> bool {
         return push(value, timeout);
-    }
-
-    auto push_blocking(const_reference value) noexcept -> bool {
-        return handle_ != nullptr ? xQueueSend(handle_, &value, portMAX_DELAY) == pdTRUE : false;
     }
 
     auto push_from_isr(const_reference value, bool* const can_yield = nullptr) noexcept -> bool {
@@ -121,23 +115,14 @@ public:
         reference out,
         const osal::duration<Rep, Period>& timeout = osal::duration<Rep, Period>::zero()) noexcept
         -> bool {
-        const TickType_t ticks_to_wait = duration_to_ticks(timeout);
-        return handle_ != nullptr ? xQueueReceive(handle_, &out, ticks_to_wait) == pdTRUE : false;
+        const TickType_t time_to_wait = ticks_to_wait(timeout);
+        return handle_ != nullptr ? xQueueReceive(handle_, &out, time_to_wait) == pdTRUE : false;
     }
 
     template<class Dur>
     requires osal::is_duration<Dur>::value
     auto pop(reference out, const Dur& timeout = Dur::zero()) noexcept -> bool {
         return pop(out, timeout);
-    }
-
-    /*! \brief Blocks until queue has a value to pop.
-     *
-     *  \param[out] out Reference the output value of the queue is written to.
-     *  \return         True if a value was popped without issue.
-     */
-    auto pop_blocking(reference out) noexcept -> bool {
-        return handle_ != nullptr ? xQueueReceive(handle_, &out, portMAX_DELAY) == pdTRUE : false;
     }
 
     auto pop_from_isr(reference out, bool* const can_yield = nullptr) noexcept -> bool {
@@ -152,6 +137,19 @@ public:
         return popped;
     }
 private:
+    template<class Rep, class Period>
+    auto ticks_to_wait(const osal::duration<Rep, Period>& dur) -> tick_type {
+        tick_type ticks = {};
+        if(dur == osal::duration<Rep, Period>::zero()) {
+            ticks = 0;
+        } else if(dur == osal::duration<Rep, Period>::max()) {
+            ticks = portMAX_DELAY;
+        } else {
+            ticks = static_cast<tick_type>(duration_to_ticks(dur));
+        }
+        return ticks;
+    }
+
     uint8_t storage_[N * sizeof(value_type)];
 
     StaticQueue_t queue_ {};

@@ -212,7 +212,7 @@ public:
         uint8_t baud_div;
     };
 
-    uart_driver(register_map* const map) : map_(map) { }
+    explicit uart_driver(uintptr_t base_address);
 
     static auto find_clock_div_settings(uint32_t ref_clock, uint32_t baudrate)
         -> clock_divisor_settings;
@@ -221,7 +221,8 @@ public:
 
     auto init(const settings& s) -> void;
 
-    auto write(std::span<std::byte> data, osal::nanoseconds timeout = osal::nanoseconds::zero())
+    auto write(std::span<const std::byte> data,
+               osal::nanoseconds timeout = osal::nanoseconds::zero())
         -> core::io_operations::io_result override;
 
     auto read(std::span<std::byte> buffer, osal::nanoseconds timeout = osal::nanoseconds::zero())

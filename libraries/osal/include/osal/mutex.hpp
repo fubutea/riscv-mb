@@ -1,8 +1,6 @@
 #ifndef OSAL_MUTEX_HPP
 #define OSAL_MUTEX_HPP
 
-#include <ratio>
-
 #include "osal/chrono.hpp"
 
 #if PLATFORM_ARCH == ARCH_X64

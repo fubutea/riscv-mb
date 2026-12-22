@@ -26,7 +26,8 @@ auto axi_timer::isr(const int irq_id, void* ctx) -> core::irq_return {
     return core::irq_return::IRQ_HANDLED;
 }
 
-axi_timer::axi_timer(register_map* const map) : map_(map) { }
+axi_timer::axi_timer(uintptr_t base_address) :
+    map_(reinterpret_cast<register_map*>(base_address)) { }
 
 auto axi_timer::get_map() -> register_map* {
     return map_;

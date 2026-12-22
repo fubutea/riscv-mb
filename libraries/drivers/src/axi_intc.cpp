@@ -7,7 +7,7 @@
 #include "drivers/axi_intc.hpp"
 
 namespace drivers {
-axi_intc::axi_intc(register_map* const map) : map_(map) {
+axi_intc::axi_intc(uintptr_t base_address) : map_(reinterpret_cast<register_map*>(base_address)) {
     // set all to max value so no accidental duplicate is found for default init with zero
     for(auto& p: irq_handlers_) {
         p.irq_id = std::numeric_limits<uint32_t>::max();

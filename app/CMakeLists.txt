@@ -3,6 +3,7 @@ project(riscv_mb_app)
 set(SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/boot.S"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/freertos.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/system.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 
 add_executable(${PROJECT_NAME} ${SOURCES})

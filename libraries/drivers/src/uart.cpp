@@ -2,9 +2,14 @@
 #include <cstdint>
 #include <limits>
 
+#include <osal/error.hpp>
+
 #include "drivers/uart.hpp"
 
 namespace drivers {
+
+uart_driver::uart_driver(uintptr_t base_address) :
+    map_(reinterpret_cast<register_map*>(base_address)) { }
 
 auto uart_driver::find_clock_div_settings(const uint32_t ref_clock, const uint32_t baudrate)
     -> clock_divisor_settings {
@@ -95,7 +100,7 @@ auto uart_driver::init(const settings& s) -> void {
     map_->interrupt_disable.write_bits(idr);
 }
 
-auto uart_driver::write(std::span<std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
+auto uart_driver::write(std::span<const std::byte> data, [[maybe_unused]] osal::nanoseconds timeout)
     -> core::io_operations::io_result {
     for(const std::byte b: data) {
         while(1) {
@@ -107,7 +112,7 @@ auto uart_driver::write(std::span<std::byte> data, [[maybe_unused]] osal::nanose
         map_->transmit_and_receive_fifo.write_bits(
             XUARTPS_FIFO {.FIFO = static_cast<unsigned char>(b), .RES = 0});
     }
-    return core::io_operations::io_result {.status            = core::io_operations::io_status::ok,
+    return core::io_operations::io_result {.status            = osal::error_code::ok,
                                            .bytes_transferred = data.size()};
 }
 
@@ -120,7 +125,7 @@ auto uart_driver::read(std::span<std::byte> buffer, [[maybe_unused]] osal::nanos
             *it               = std::byte {static_cast<char>(fifo.FIFO)};
         }
     }
-    return core::io_operations::io_result {.status            = core::io_operations::io_status::ok,
+    return core::io_operations::io_result {.status            = osal::error_code::ok,
                                            .bytes_transferred = buffer.size()};
 }
 }    // namespace drivers
