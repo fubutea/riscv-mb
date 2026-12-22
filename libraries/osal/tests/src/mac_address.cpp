@@ -42,19 +42,17 @@ TEST_CASE("constexpr valid parsing and case handling") {
     constexpr auto mac_lit = "00:1A:2B:3C:4D:5E"_mac;
     static_assert(mac_lit.octets() == std::array<uint8_t, 6> {0x00, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E});
     constexpr auto lower = osal::try_parse_mac_address("aa:bb:cc:dd:ee:ff");
-    /*
+
     static_assert(lower.is_valid);
     static_assert(
-        lower.value.octets() == std::array<uint8_t, 6> {0xAA, 0xBB, 0xCC, 0xDD, 0xEE,
-0xFF});
-*/
+        lower.value.octets() == std::array<uint8_t, 6> {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF});
+
     constexpr auto mixed = osal::try_parse_mac_address("a1:B2:c3:D4:e5:F6");
-    /*
+
     static_assert(mixed.is_valid);
     static_assert(
-        mixed.value.octets() == std::array<uint8_t, 6> {0xA1, 0xB2, 0xC3, 0xD4, 0xE5,
-0xF6});
-*/
+        mixed.value.octets() == std::array<uint8_t, 6> {0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6});
+
     CHECK(mac_lit.octets() == std::array<uint8_t, 6> {0x00, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E});
     CHECK(lower.is_valid);
     CHECK(mixed.is_valid);

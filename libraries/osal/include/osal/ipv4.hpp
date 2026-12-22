@@ -35,6 +35,13 @@ constexpr auto try_parse_digit(char ch) -> digit_parse_result {
 
 }    // namespace detail
 
+/*! \brief Abstraction class for IPv4-addresses.
+ *
+ *  Provides compile-time and runtime parsing for IP-addresses from strings.
+ *  IP-addresses are stored as follows:
+ *  192.168.1.42:
+ *  octets[0] = 42, octets[1] = 1, octets[2] = 168, octets[3] = 192.
+ */
 class ipv4_address {
 public:
     //! The character that is used to separate the octets.
@@ -46,22 +53,37 @@ public:
 
     constexpr ipv4_address() = default;
 
+    /*! \brief Alternative constructor.
+     *
+     *  \param[in]  octests Raw octests from an IP-address.
+     */
     constexpr ipv4_address(std::array<uint8_t, OCTET_COUNT> octets) : octets_(octets) { }
 
     constexpr auto operator==(const ipv4_address&) const -> bool = default;
 
+    /*! \brief Returns a reference to the raw octests.
+     *
+     *  \return The raw IP octets.
+     */
     constexpr auto octets() const noexcept -> const std::array<uint8_t, OCTET_COUNT>& {
         return octets_;
     }
 private:
-    std::array<uint8_t, 4U> octets_ {};
+    std::array<uint8_t, 4U> octets_ {};    //!< The IP address octets.
 };
 
+/*! \brief The result struct for parsing operations.
+ */
 struct ipv4_parse_result {
-    ipv4_address value {};
-    bool is_valid = false;
+    ipv4_address value {};    //!< The parsed address, if available.
+    bool is_valid = false;    //!< Indicates if parsing was successful.
 };
 
+/*! \brief Tries to parse an IP-address from a range of chars.
+ *
+ *  \param[in]  range   The range to parse.
+ *  \return             A parse result, indication the success or failure.
+ */
 constexpr auto try_parse_ipv4_address(std::span<const char> range) -> ipv4_parse_result {
     const auto null_pos = std::find(range.begin(), range.end(), '\0');
     const std::span<const char> effective_range {
@@ -110,6 +132,14 @@ constexpr auto try_parse_ipv4_address(std::span<const char> range) -> ipv4_parse
     return ipv4_parse_result {ipv4_address {octets}, true};
 }
 
+/*! \brief Tries to parse an IP-address from a range of chars.
+ *
+ *  \param[in]  range   The range to parse.
+ *  \return             A parse result, indication the success or failure.
+ *
+ *  This method should only be used at compile time to parse IP-addresses.
+ *  For runtime use try_parse_ipv4_address instead.
+ */
 constexpr auto parse_ipv4_address(std::span<const char> range) -> ipv4_address {
     const ipv4_parse_result res = try_parse_ipv4_address(range);
     if(!res.is_valid) {

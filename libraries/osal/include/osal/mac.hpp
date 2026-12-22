@@ -54,6 +54,14 @@ constexpr auto try_parse_byte(char nibble_hi, char nibble_lo) -> byte_parse_resu
 
 }    // namespace detail
 
+/*! \brief Abstraction class for MAC-addresses.
+ *
+ *  Provides compile-time and runtime parsing for IP-addresses from strings.
+ *  IP-addresses are stored as follows:
+ *  00:1A:2B:3C:4D:5E:
+ *  octets[0] = 0x00, octets[1] = 0x1A, octets[2] = 0x2B, octets[3] = 0x3C, octets[4] =
+ *  0x4D, octets[5] = 0x5E.
+ */
 class mac_address {
 public:
     //! The character that is used to separate the octets.
@@ -65,29 +73,36 @@ public:
 
     constexpr mac_address() = default;
 
+    /*! \brief Alternative constructor.
+     *
+     *  \param[in]  octests Raw octests from a MAC-address.
+     */
     constexpr mac_address(std::array<uint8_t, OCTET_COUNT> octets) : octets_(octets) { }
 
     constexpr auto operator==(const mac_address&) const -> bool = default;
 
+    /*! \brief Returns a reference to the raw octests.
+     *
+     *  \return The raw MAC octets.
+     */
     constexpr auto octets() const noexcept -> const std::array<uint8_t, OCTET_COUNT>& {
         return octets_;
     }
 private:
-    //! The bytes / octets making up the address. The lowest byte holds
-    //! the left-most value, e.g. "00:1A:2B:3C:4D:5E"_mac ==
-    //! system::mac_address{{0x00, 0x1A, 0x2B, 0x3C, 0x4D, 0x5E}}
-    std::array<uint8_t, OCTET_COUNT> octets_ {};
+    std::array<uint8_t, OCTET_COUNT> octets_ {};    //!< The MAC-address octets.
 };
 
+/*! \brief The result struct for parsing operations.
+ */
 struct mac_parse_result {
     mac_address value {};
     bool is_valid {false};
 };
 
-/*! \brief Parses a range of characters into a MAC-address.
+/*! \brief Tries to parse a MAC-address from a range of chars.
  *
  *  \param[in]  range   The range to parse.
- *  \return             The parse result.
+ *  \return             A parse result, indication the success or failure.
  */
 constexpr auto try_parse_mac_address(std::span<const char> range) -> mac_parse_result {
     const auto null_pos = std::find(range.begin(), range.end(), '\0');
@@ -115,12 +130,13 @@ constexpr auto try_parse_mac_address(std::span<const char> range) -> mac_parse_r
     return mac_parse_result {mac_address(octets), true};
 }
 
-/*! \brief Parses a range of characters into a MAC-address.
+/*! \brief Tries to parse an MAC-address from a range of chars.
  *
  *  \param[in]  range   The range to parse.
- *  \return             The parsed mac address.
+ *  \return             A parse result, indication the success or failure.
  *
- *  Invalid addresses will fail the compilation.
+ *  This method should only be used at compile time to parse MAC-addresses.
+ *  For runtime use try_parse_mac_address instead.
  */
 constexpr auto parse_mac_address(std::span<const char> range) -> mac_address {
     const mac_parse_result res = try_parse_mac_address(range);

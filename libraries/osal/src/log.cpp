@@ -29,7 +29,7 @@ auto dev_null::read([[maybe_unused]] std::span<std::byte> buffer,
     return osal::io_operations::io_result {.status = osal::error_code::ok, .bytes_transferred = 0U};
 }
 
-static dev_null nulldevice {};
+static dev_null null_device {};
 
 logger::logger(io_operations& io_device) : io_device_(&io_device) { }
 
@@ -43,6 +43,6 @@ auto logger::putc(int c, void* ctx) -> void {
         std::span<std::byte> {reinterpret_cast<std::byte*>(&c), sizeof(char)});
 }
 
-logger sysout {nulldevice};
+logger sysout {null_device};
 
 }    // namespace osal

@@ -1,23 +1,25 @@
 #ifndef OSAL_ARCHITECTURE_HPP
 #define OSAL_ARCHITECTURE_HPP
 
-namespace osal {
-enum class architecture { x64 = 0x0, riscv = 0x1 };
-#define ARCH_X64   (0x0)
-#define ARCH_RISCV (0x1)
+#define OSAL_ARCH_X64   (0x0)
+#define OSAL_ARCH_RISCV (0x1)
 
-#ifdef __riscv
-inline constexpr architecture platform_arch = architecture::riscv;
-#define PLATFORM_ARCH ARCH_RISCV
-#elif defined(__linux__) && defined(__STDC_HOSTED__) && __STDC_HOSTED__ == 1
-inline constexpr architecture platform_arch = architecture::x64;
-#define PLATFORM_ARCH ARCH_X64
+#if defined(__riscv)
+#define OSAL_PLATFORM_ARCH OSAL_ARCH_RISCV
+#elif defined(__linux__) && defined(__STDC_HOSTED__) && (__STDC_HOSTED__ == 1)                     \
+    && (defined(__x86_64__) || defined(_M_X64))
+#define OSAL_PLATFORM_ARCH OSAL_ARCH_X64
 #else
-#error "Invalid platform."
+#error "Unsupported architecture."
 #endif
 
-#if !defined(PLATFORM_ARCH)
-#error "PLATFORM_ARCH not defined."
+namespace osal {
+enum class architecture { x64 = OSAL_ARCH_X64, riscv = OSAL_ARCH_RISCV };
+
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
+inline constexpr architecture platform_arch = architecture::riscv;
+#elif OSAL_PLATFORM_ARCH == OSAL_ARCH_X64
+inline constexpr architecture platform_arch = architecture::x64;
 #endif
 
 }    // namespace osal

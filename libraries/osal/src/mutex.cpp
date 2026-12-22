@@ -1,6 +1,6 @@
 #include "osal/mutex.hpp"
 
-#if PLATFORM_ARCH == ARCH_RISCV
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 #include <queue.h>

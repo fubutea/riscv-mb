@@ -3,9 +3,9 @@
 
 #include "osal/chrono.hpp"
 
-#if PLATFORM_ARCH == ARCH_X64
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_X64
 #include <mutex>
-#elif PLATFORM_ARCH == ARCH_RISCV
+#elif OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 #include <semphr.h>
@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 namespace osal {
-#if PLATFORM_ARCH == ARCH_RISCV
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
 
 template<class T>
 concept basic_lockable = requires(T t) {
@@ -122,7 +122,7 @@ private:
     T& m_;
 };
 
-#elif PLATFORM_ARCH == ARCH_X64
+#elif OSAL_PLATFORM_ARCH == OSAL_ARCH_X64
 using mutex       = std::mutex;
 using timed_mutex = std::timed_mutex;
 

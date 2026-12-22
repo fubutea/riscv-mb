@@ -3,7 +3,6 @@
 
 #include <bit>
 #include <concepts>
-#include <cstddef>
 #include <cstdint>
 #include <new>
 #include <type_traits>
@@ -11,45 +10,38 @@
 namespace osal {
 namespace concepts {
 
+/*! \brief Checks if the size of the parameter is a power of two.
+ */
+template<class T>
+concept is_power_of_two = ((sizeof(T) & (sizeof(T) - 1)) == 0);
+
+// clang-format off
+/*! \brief Returns the size-matching unsigned integer type for a given type.
+ *
+ *  \tparam T   The type whose size to match.
+ *  \return     The matching type.
+ */
+template <class T>
+    requires requires {(sizeof(T) <= sizeof(uint64_t)) && is_power_of_two<T>;}
+consteval auto type_match_stdint() {
+        if constexpr (sizeof(T) == 1) return uint8_t{};
+        else if constexpr (sizeof(T) == 2) return uint16_t{};
+        else if constexpr (sizeof(T) == 4) return uint32_t{};
+        else if constexpr (sizeof(T) == 8) return uint64_t{};
+}
+// clang-format on
+//
 template<class T>
 concept is_pod = std::is_trivially_copyable_v<T> && std::is_standard_layout_v<T>;
 template<class T, class U>
 concept register_field = std::is_unsigned_v<T> && (sizeof(T) == sizeof(U)) && is_pod<U>;
 
 template<class T>
-concept supported_register_width =
-    (sizeof(T) == sizeof(uint8_t)) || (sizeof(T) == sizeof(uint16_t))
-    || (sizeof(T) == sizeof(uint32_t)) || (sizeof(T) == sizeof(uint64_t));
+concept supported_register_width = is_power_of_two<T> && (sizeof(T) <= sizeof(uint64_t));
 
 template<class T>
 concept register_raw_int =
     std::is_unsigned_v<T> && !std::same_as<T, bool> && supported_register_width<T>;
-
-template<size_t N>
-struct unsigned_integer_type_match;
-
-template<>
-struct unsigned_integer_type_match<sizeof(uint8_t)> {
-    using type = uint8_t;
-};
-
-template<>
-struct unsigned_integer_type_match<sizeof(uint16_t)> {
-    using type = uint16_t;
-};
-
-template<>
-struct unsigned_integer_type_match<sizeof(uint32_t)> {
-    using type = uint32_t;
-};
-
-template<>
-struct unsigned_integer_type_match<sizeof(uint64_t)> {
-    using type = uint64_t;
-};
-
-template<size_t N>
-using unsigned_integer_type_match_t = typename unsigned_integer_type_match<N>::type;
 
 template<class T>
 struct register_field_secondary_type;
@@ -62,10 +54,9 @@ struct register_field_secondary_type<T> {
 };
 
 template<class T>
-requires(!std::is_unsigned_v<T>) && requires { typename unsigned_integer_type_match_t<sizeof(T)>; }
-        && register_field<unsigned_integer_type_match_t<sizeof(T)>, T>
+requires(!std::is_unsigned_v<T>) && register_field<decltype(type_match_stdint<T>()), T>
 struct register_field_secondary_type<T> {
-    using raw_type   = unsigned_integer_type_match_t<sizeof(T)>;
+    using raw_type   = decltype(type_match_stdint<T>());
     using field_type = T;
 };
 
@@ -94,7 +85,7 @@ struct register_field_secondary_type<T> {
 template<class T>
 requires(concepts::register_raw_int<T>
          || (concepts::is_pod<T> && !std::same_as<T, bool> && concepts::supported_register_width<T>
-             && concepts::register_field<concepts::unsigned_integer_type_match_t<sizeof(T)>, T>) )
+             && concepts::register_field<decltype(concepts::type_match_stdint<T>()), T>) )
 class device_register {
 public:
     //! The secondary template parameter that was deduced.
@@ -153,34 +144,6 @@ private:
     //! Used to get the address from where to read the information.
     raw_type register_;
 };
-
-template<class T>
-consteval auto check_device_register_layout() -> bool {
-    static_assert(sizeof(device_register<T>) == sizeof(typename device_register<T>::raw_type),
-                  "device_register must not exceed the size of the represented register");
-    static_assert(alignof(device_register<T>) == alignof(typename device_register<T>::raw_type),
-                  "device_register must preserve the alignment of the given register");
-    return true;
-}
-
-template<class T>
-requires requires { typename device_register<T>::raw_type; }
-inline constexpr bool has_valid_device_register_layout = check_device_register_layout<T>();
-
-/*! \brief Helper to bind a register map pointer to an MMIO base address.
- *
- *  \tparam T   The type of the object to bind.
- *  \param[in]  The address at which to bind the object.
- *
- *  The method may be used to cast the given address to the given object type,
- *  e.g. to establish a register map at the given location for memory mapped
- *  devies.
- */
-template<class T>
-[[nodiscard]] auto mmio_map_at(const std::uintptr_t address) noexcept -> T* {
-    static_assert(std::is_trivially_copyable_v<T> && std::is_standard_layout_v<T>);
-    return std::launder(reinterpret_cast<T*>(address));
-}
 
 }    // namespace osal
 

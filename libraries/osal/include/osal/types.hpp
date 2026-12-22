@@ -6,15 +6,16 @@
 
 #include "osal/architecture.hpp"
 
-#if PLATFORM_ARCH == ARCH_RISCV
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 }
 #endif
 
-// clang-format off
-template <std::integral T>
+namespace osal {
+template<std::integral T>
 consteval auto type_to_stdint() {
+    // clang-format off
     if constexpr (std::unsigned_integral<T>) {
         if constexpr (sizeof(T) == 1) return uint8_t{};
         else if constexpr (sizeof(T) == 2) return uint16_t{};
@@ -26,16 +27,17 @@ consteval auto type_to_stdint() {
         else if constexpr (sizeof(T) == 4) return int32_t{};
         else if constexpr (sizeof(T) == 8) return int64_t{};
     }
+    // clang-format on
 }
+}    // namespace osal
 
-// clang-format on
-#if PLATFORM_ARCH == ARCH_RISCV
-using base_type  = decltype(type_to_stdint<BaseType_t>());
-using ubase_type = decltype(type_to_stdint<UBaseType_t>());
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
+using base_type  = decltype(osal::type_to_stdint<BaseType_t>());
+using ubase_type = decltype(osal::type_to_stdint<UBaseType_t>());
 using tick_type  = ubase_type;
-#elif PLATFORM_ARCH == ARCH_X64
-using base_type  = decltype(type_to_stdint<int64_t>());
-using ubase_type = decltype(type_to_stdint<uint64_t>());
+#elif OSAL_PLATFORM_ARCH == OSAL_ARCH_X64
+using base_type  = decltype(osal::type_to_stdint<int64_t>());
+using ubase_type = decltype(osal::type_to_stdint<uint64_t>());
 using tick_type  = ubase_type;
 #endif
 

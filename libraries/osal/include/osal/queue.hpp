@@ -9,7 +9,7 @@
 #include "osal/chrono.hpp"
 #include "osal/types.hpp"
 
-#if PLATFORM_ARCH == ARCH_RISCV
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
 extern "C" {
 #include <FreeRTOS.h>
 #include <queue.h>
@@ -18,7 +18,7 @@ extern "C" {
 
 namespace osal {
 
-#if PLATFORM_ARCH == ARCH_RISCV
+#if OSAL_PLATFORM_ARCH == OSAL_ARCH_RISCV
 template<class T, size_t N>
 requires std::is_trivially_copyable_v<T>
 class queue {
@@ -156,7 +156,7 @@ private:
     QueueHandle_t handle_ {nullptr};
 };
 
-#endif    // ARCH_RISCV
+#endif    // OSAL_ARCH_RISCV
 
 }    // namespace osal
 #endif
